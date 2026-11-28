@@ -101,11 +101,6 @@ AI backend integration is currently under development.
 
 B.Tech — Computer Science and Engineering
 
-Institute of Engineering & Technology,
-Bhaddal Technical Campus, Ropar
-
-Batch: 2023–2027
-
 ## Project Status
 
 Active Development
