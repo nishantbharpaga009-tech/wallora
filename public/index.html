@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Wallora — Wallpaper Management & Sharing</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #080808;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        button,
+        input,
+        textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 6%;
+
+            background: rgba(8, 8, 8, 0.92);
+            backdrop-filter: blur(15px);
+
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #8b5cf6;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #fff;
+        }
+
+        .upload-nav-btn {
+            background: #fff;
+            color: #000 !important;
+            padding: 10px 17px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .hero {
+            min-height: 570px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            text-align: center;
+
+            padding: 80px 20px;
+
+            background:
+                linear-gradient(
+                    rgba(0,0,0,0.5),
+                    rgba(0,0,0,0.85)
+                ),
+                url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2000&q=90")
+                center/cover no-repeat;
+        }
+
+        .hero-content {
+            max-width: 900px;
+        }
+
+        .hero h1 {
+            font-size: clamp(45px, 7vw, 82px);
+            line-height: 0.95;
+            letter-spacing: -4px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            color: #8b5cf6;
+        }
+
+        .hero p {
+            color: #c8c8c8;
+            font-size: 18px;
+            max-width: 650px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .search-box {
+            max-width: 650px;
+            margin: auto;
+
+            display: flex;
+            align-items: center;
+
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+
+            border-radius: 15px;
+            padding: 7px;
+
+            backdrop-filter: blur(15px);
+        }
+
+        .search-box input {
+            flex: 1;
+
+            border: none;
+            outline: none;
+
+            background: transparent;
+            color: white;
+
+            padding: 14px 16px;
+            font-size: 15px;
+        }
+
+        .search-box input::placeholder {
+            color: #aaa;
+        }
+
+        .search-box button {
+            border: none;
+            background: #8b5cf6;
+            color: white;
+
+            padding: 13px 22px;
+            border-radius: 10px;
+
+            font-weight: 600;
+        }
+
+        .section {
+            width: 90%;
+            max-width: 1400px;
+            margin: auto;
+            padding: 75px 0;
+        }
+
+        .section-heading {
+            margin-bottom: 30px;
+        }
+
+        .section-heading h2 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .section-heading p {
+            color: #888;
+        }
+
+        .ai-section {
+            padding-top: 70px;
+        }
+
+        .ai-creator {
+            position: relative;
+            overflow: hidden;
+
+            padding: 40px;
+
+            border-radius: 24px;
+
+            background:
+                radial-gradient(
+                    circle at top right,
+                    rgba(139,92,246,0.28),
+                    transparent 35%
+                ),
+                linear-gradient(
+                    135deg,
+                    #17111f,
+                    #0d0d0d
+                );
+
+            border: 1px solid rgba(139,92,246,0.25);
+        }
+
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+
+            padding: 7px 12px;
+
+            background: rgba(139,92,246,0.15);
+            color: #b79aff;
+
+            border: 1px solid rgba(139,92,246,0.25);
+
+            border-radius: 100px;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            margin-bottom: 15px;
+        }
+
+        .ai-creator h2 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .ai-creator > p {
+            color: #aaa;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .ai-input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .ai-input-area textarea {
+            width: 100%;
+            min-height: 110px;
+
+            resize: vertical;
+
+            padding: 16px;
+
+            color: white;
+            background: #090909;
+
+            border: 1px solid #292929;
+            border-radius: 14px;
+
+            outline: none;
+
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .ai-input-area textarea:focus {
+            border-color: #8b5cf6;
+        }
+
+        .ai-generate-btn {
+            align-self: flex-start;
+
+            border: none;
+
+            background: #8b5cf6;
+            color: white;
+
+            padding: 13px 22px;
+
+            border-radius: 10px;
+
+            font-weight: 700;
+        }
+
+        .ai-generate-btn:hover {
+            background: #7445df;
+        }
+
+        .ai-examples {
+            margin-top: 18px;
+
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .ai-example {
+            border: 1px solid #303030;
+            background: #111;
+            color: #aaa;
+
+            padding: 8px 12px;
+
+            border-radius: 8px;
+
+            font-size: 12px;
+        }
+
+        .ai-example:hover {
+            color: white;
+            border-color: #8b5cf6;
+        }
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .category-btn {
+            border: 1px solid #2a2a2a;
+
+            background: #111;
+            color: #999;
+
+            padding: 11px 18px;
+
+            border-radius: 10px;
+
+            transition: 0.2s;
+        }
+
+        .category-btn:hover {
+            color: white;
+            border-color: #555;
+        }
+
+        .category-btn.active {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        .wallpaper-grid {
+            columns: 4 250px;
+            column-gap: 18px;
+        }
+
+        .wallpaper-card {
+            position: relative;
+
+            display: inline-block;
+            width: 100%;
+
+            margin-bottom: 18px;
+
+            overflow: hidden;
+
+            background: #111;
+            border-radius: 15px;
+
+            break-inside: avoid;
+
+            cursor: pointer;
+        }
+
+        .wallpaper-card img {
+            width: 100%;
+            display: block;
+
+            transition: transform 0.35s ease;
+        }
+
+        .wallpaper-card:hover img {
+            transform: scale(1.04);
+        }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+
+            display: flex;
+            align-items: flex-end;
+
+            padding: 15px;
+
+            opacity: 0;
+
+            background:
+                linear-gradient(
+                    transparent 40%,
+                    rgba(0,0,0,0.85)
+                );
+
+            transition: 0.25s;
+        }
+
+        .wallpaper-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .card-info {
+            width: 100%;
+        }
+
+        .card-title {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .card-action {
+            border: none;
+
+            background: rgba(255,255,255,0.15);
+            color: white;
+
+            padding: 7px 10px;
+
+            border-radius: 8px;
+
+            font-size: 12px;
+
+            backdrop-filter: blur(8px);
+        }
+
+        .card-action:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .ai-card-action {
+            background: #8b5cf6;
+        }
+
+        .upload-section {
+            text-align: center;
+        }
+
+        .upload-box {
+            border: 1px dashed #444;
+
+            padding: 55px 20px;
+
+            border-radius: 20px;
+
+            background: #0e0e0e;
+        }
+
+        .upload-box h2 {
+            margin-bottom: 10px;
+        }
+
+        .upload-box p {
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .upload-btn {
+            display: inline-block;
+
+            background: white;
+            color: black;
+
+            padding: 12px 20px;
+
+            border-radius: 10px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+
+            z-index: 3000;
+
+            display: none;
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            background: rgba(0,0,0,0.82);
+
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            position: relative;
+
+            width: min(1100px, 100%);
+            max-height: 90vh;
+
+            overflow: auto;
+
+            background: #111;
+
+            border: 1px solid #292929;
+
+            border-radius: 20px;
+
+            padding: 25px;
+        }
+
+        .modal-close {
+            position: absolute;
+
+            top: 15px;
+            right: 15px;
+
+            width: 38px;
+            height: 38px;
+
+            border: none;
+
+            background: rgba(255,255,255,0.1);
+            color: white;
+
+            border-radius: 50%;
+
+            font-size: 20px;
+
+            z-index: 5;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 65vh;
+
+            object-fit: contain;
+
+            border-radius: 12px;
+
+            background: #050505;
+        }
+
+        .ai-editor-header {
+            margin-bottom: 20px;
+        }
+
+        .ai-editor-header h2 {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .ai-editor-header p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .ai-editor-layout {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 20px;
+        }
+
+        .ai-panel {
+            background: #090909;
+
+            border: 1px solid #242424;
+
+            border-radius: 15px;
+
+            padding: 15px;
+        }
+
+        .ai-panel h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: #bbb;
+        }
+
+        .ai-preview {
+            position: relative;
+
+            min-height: 300px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #050505;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+        }
+
+        .ai-preview img {
+            width: 100%;
+            max-height: 55vh;
+
+            object-fit: contain;
+        }
+
+        .ai-placeholder {
+            color: #555;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .ai-loading {
+            display: none;
+
+            position: absolute;
+            inset: 0;
+
+            align-items: center;
+            justify-content: center;
+
+            flex-direction: column;
+            gap: 12px;
+
+            background: rgba(0,0,0,0.75);
+
+            z-index: 2;
+        }
+
+        .ai-loading.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 35px;
+            height: 35px;
+
+            border: 3px solid #333;
+            border-top-color: #8b5cf6;
+
+            border-radius: 50%;
+
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .ai-controls {
+            margin-top: 20px;
+        }
+
+        .ai-controls textarea {
+            width: 100%;
+
+            min-height: 90px;
+
+            padding: 14px;
+
+            resize: vertical;
+
+            color: white;
+
+            background: #090909;
+
+            border: 1px solid #2a2a2a;
+
+            border-radius: 12px;
+
+            outline: none;
+        }
+
+        .ai-controls textarea:focus {
+            border-color: #8b5cf6;
+        }
+
+        .ai-controls button {
+            margin-top: 10px;
+
+            border: none;
+
+            background: #8b5cf6;
+            color: white;
+
+            padding: 12px 18px;
+
+            border-radius: 9px;
+
+            font-weight: 700;
+        }
+
+        .ai-status {
+            margin-top: 10px;
+
+            color: #888;
+
+            font-size: 13px;
+        }
+
+        .ai-result-actions {
+            display: none;
+
+            gap: 10px;
+
+            margin-top: 15px;
+        }
+
+        .ai-result-actions.show {
+            display: flex;
+        }
+
+        .download-ai-btn {
+            border: none;
+
+            background: white;
+            color: black;
+
+            padding: 11px 18px;
+
+            border-radius: 9px;
+
+            font-weight: 700;
+        }
+
+        .publish-ai-btn {
+            border: none;
+
+            background: #8b5cf6;
+            color: white;
+
+            padding: 11px 18px;
+
+            border-radius: 9px;
+
+            font-weight: 700;
+        }
+
+        footer {
+            margin-top: 50px;
+
+            padding: 35px 6%;
+
+            border-top: 1px solid #1e1e1e;
+
+            color: #666;
+
+            text-align: center;
+
+            font-size: 13px;
+        }
+
+        .toast {
+            position: fixed;
+
+            bottom: 25px;
+            right: 25px;
+
+            z-index: 5000;
+
+            background: #fff;
+            color: #000;
+
+            padding: 13px 18px;
+
+            border-radius: 10px;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            transform: translateY(100px);
+
+            opacity: 0;
+
+            transition: 0.3s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 800px) {
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                min-height: 500px;
+            }
+
+            .hero h1 {
+                letter-spacing: -2px;
+            }
+
+            .ai-editor-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-creator {
+                padding: 25px;
+            }
+
+            .wallpaper-grid {
+                columns: 2 160px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .section {
+                width: 92%;
+            }
+
+            .wallpaper-grid {
+                columns: 1;
+            }
+
+            .search-box {
+                flex-direction: column;
+                background: rgba(255,255,255,0.08);
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .search-box button {
+                width: 100%;
+            }
+
+            .ai-result-actions {
+                flex-direction: column;
+            }
+
+            .ai-result-actions button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            Wall<span>ora</span>
+        </div>
+
+        <div class="nav-links">
+
+            <a href="#home" class="active">Home</a>
+
+            <a href="#categories">Categories</a>
+
+            <a href="#wallpapers">Latest</a>
+
+            <a href="#ai-wallpaper">AI Wallpaper</a>
+
+            <a href="#upload">Upload</a>
+
+            <a href="#upload" class="upload-nav-btn">
+                Upload Wallpaper
+            </a>
+
+        </div>
+
+    </nav>
+
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <h1>
+                Find Your<br>
+                <span>Perfect Wallpaper.</span>
+            </h1>
+
+            <p>
+                Discover beautiful wallpapers, explore new styles,
+                and create your own AI-powered wallpapers with Wallora.
+            </p>
+
+            <div class="search-box">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search wallpapers..."
+                    onkeyup="searchWallpapers()"
+                >
+
+                <button onclick="searchWallpapers()">
+                    Search
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="section ai-section" id="ai-wallpaper">
+
+        <div class="ai-creator">
+
+            <div class="ai-badge">
+                ✨ AI POWERED
+            </div>
+
+            <h2>
+                Create Your Own Wallpaper
+            </h2>
+
+            <p>
+                Describe the wallpaper you want and let AI create
+                a completely new wallpaper for you.
+            </p>
+
+            <div class="ai-input-area">
+
+                <textarea
+                    id="mainAIPrompt"
+                    placeholder="Example: A futuristic cyberpunk city at night, neon lights, rain, cinematic, ultra detailed..."
+                ></textarea>
+
+                <button
+                    class="ai-generate-btn"
+                    id="mainAIGenerateBtn"
+                    onclick="generateMainAIWallpaper()"
+                >
+                    ✨ Generate Wallpaper
+                </button>
+
+            </div>
+
+            <div class="ai-examples">
+
+                <button
+                    class="ai-example"
+                    onclick="useAIPrompt('A futuristic cyberpunk city at night with neon lights, rain and cinematic atmosphere')"
+                >
+                    Cyberpunk City
+                </button>
+
+                <button
+                    class="ai-example"
+                    onclick="useAIPrompt('Beautiful mountain landscape during golden sunset, realistic photography')"
+                >
+                    Mountain Sunset
+                </button>
+
+                <button
+                    class="ai-example"
+                    onclick="useAIPrompt('Minimal black AMOLED wallpaper with subtle glowing geometric shapes')"
+                >
+                    AMOLED
+                </button>
+
+                <button
+                    class="ai-example"
+                    onclick="useAIPrompt('Japanese anime style city street at night with glowing lanterns and rain')"
+                >
+                    Anime
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="section" id="categories">
+
+        <div class="section-heading">
+
+            <h2>
+                Categories
+            </h2>
+
+            <p>
+                Explore wallpapers by category.
+            </p>
+
+        </div>
+
+        <div class="categories">
+
+            <button
+                class="category-btn active"
+                onclick="filterCategory('All', this)"
+            >
+                All
+            </button>
+
+            <button
+                class="category-btn"
+                onclick="filterCategory('Nature', this)"
+            >
+                Nature
+            </button>
+
+            <button
+                class="category-btn"
+                onclick="filterCategory('Cars', this)"
+            >
+                Cars
+            </button>
+
+            <button
+                class="category-btn"
+                onclick="filterCategory('Anime', this)"
+            >
+                Anime
+            </button>
+
+            <button
+                class="category-btn"
+                onclick="filterCategory('Minimal', this)"
+            >
+                Minimal
+            </button>
+
+            <button
+                class="category-btn"
+                onclick="filterCategory('Space', this)"
+            >
+                Space
+            </button>
+
+            <button
+                class="category-btn"
+                onclick="filterCategory('Abstract', this)"
+            >
+                Abstract
+            </button>
+
+            <button
+                class="category-btn"
+                onclick="filterCategory('Architecture', this)"
+            >
+                Architecture
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="section" id="wallpapers">
+
+        <div class="section-heading">
+
+            <h2>
+                Latest Wallpapers
+            </h2>
+
+            <p>
+                Discover the latest wallpapers uploaded to Wallora.
+            </p>
+
+        </div>
+
+        <div
+            class="wallpaper-grid"
+            id="wallpaperGrid"
+        >
+
+            <!-- DEFAULT WALLPAPERS -->
+
+            <div
+                class="wallpaper-card"
+                data-category="Nature"
+                data-title="Mountain Landscape"
+                data-image="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=90"
+                onclick="openAIEditor(event, this)"
+            >
+
+                <img
+                    src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=90"
+                    alt="Mountain Landscape"
+                >
+
+                <div class="card-overlay">
+
+                    <div class="card-info">
+
+                        <div class="card-title">
+                            Mountain Landscape
+                        </div>
+
+                        <div class="card-actions">
+
+                            <button
+                                class="card-action"
+                                onclick="likeWallpaper(event, this)"
+                            >
+                                ♡
+                            </button>
+
+                            <button
+                                class="card-action"
+                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=90')"
+                            >
+                                ↓
+                            </button>
+
+                            <button
+                                class="card-action ai-card-action"
+                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
+                            >
+                                ✨ AI
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="wallpaper-card"
+                data-category="Cars"
+                data-title="Sports Car"
+                data-image="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=90"
+                onclick="openAIEditor(event, this)"
+            >
+
+                <img
+                    src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=90"
+                    alt="Sports Car"
+                >
+
+                <div class="card-overlay">
+
+                    <div class="card-info">
+
+                        <div class="card-title">
+                            Sports Car
+                        </div>
+
+                        <div class="card-actions">
+
+                            <button
+                                class="card-action"
+                                onclick="likeWallpaper(event, this)"
+                            >
+                                ♡
+                            </button>
+
+                            <button
+                                class="card-action"
+                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=90')"
+                            >
+                                ↓
+                            </button>
+
+                            <button
+                                class="card-action ai-card-action"
+                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
+                            >
+                                ✨ AI
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="wallpaper-card"
+                data-category="Space"
+                data-title="Galaxy"
+                data-image="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=90"
+                onclick="openAIEditor(event, this)"
+            >
+
+                <img
+                    src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=90"
+                    alt="Galaxy"
+                >
+
+                <div class="card-overlay">
+
+                    <div class="card-info">
+
+                        <div class="card-title">
+                            Galaxy
+                        </div>
+
+                        <div class="card-actions">
+
+                            <button
+                                class="card-action"
+                                onclick="likeWallpaper(event, this)"
+                            >
+                                ♡
+                            </button>
+
+                            <button
+                                class="card-action"
+                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=90')"
+                            >
+                                ↓
+                            </button>
+
+                            <button
+                                class="card-action ai-card-action"
+                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
+                            >
+                                ✨ AI
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="wallpaper-card"
+                data-category="Architecture"
+                data-title="Modern Architecture"
+                data-image="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=90"
+                onclick="openAIEditor(event, this)"
+            >
+
+                <img
+                    src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=90"
+                    alt="Modern Architecture"
+                >
+
+                <div class="card-overlay">
+
+                    <div class="card-info">
+
+                        <div class="card-title">
+                            Modern Architecture
+                        </div>
+
+                        <div class="card-actions">
+
+                            <button
+                                class="card-action"
+                                onclick="likeWallpaper(event, this)"
+                            >
+                                ♡
+                            </button>
+
+                            <button
+                                class="card-action"
+                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=90')"
+                            >
+                                ↓
+                            </button>
+
+                            <button
+                                class="card-action ai-card-action"
+                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
+                            >
+                                ✨ AI
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="wallpaper-card"
+                data-category="Nature"
+                data-title="Forest"
+                data-image="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=90"
+                onclick="openAIEditor(event, this)"
+            >
+
+                <img
+                    src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=90"
+                    alt="Forest"
+                >
+
+                <div class="card-overlay">
+
+                    <div class="card-info">
+
+                        <div class="card-title">
+                            Forest
+                        </div>
+
+                        <div class="card-actions">
+
+                            <button
+                                class="card-action"
+                                onclick="likeWallpaper(event, this)"
+                            >
+                                ♡
+                            </button>
+
+                            <button
+                                class="card-action"
+                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=90')"
+                            >
+                                ↓
+                            </button>
+
+                            <button
+                                class="card-action ai-card-action"
+                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
+                            >
+                                ✨ AI
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="wallpaper-card"
+                data-category="Minimal"
+                data-title="Minimal Desk"
+                data-image="https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1200&q=90"
+                onclick="openAIEditor(event, this)"
+            >
+
+                <img
+                    src="https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1200&q=90"
+                    alt="Minimal Desk"
+                >
+
+                <div class="card-overlay">
+
+                    <div class="card-info">
+
+                        <div class="card-title">
+                            Minimal Desk
+                        </div>
+
+                        <div class="card-actions">
+
+                            <button
+                                class="card-action"
+                                onclick="likeWallpaper(event, this)"
+                            >
+                                ♡
+                            </button>
+
+                            <button
+                                class="card-action"
+                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1200&q=90')"
+                            >
+                                ↓
+                            </button>
+
+                            <button
+                                class="card-action ai-card-action"
+                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
+                            >
+                                ✨ AI
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="section upload-section" id="upload">
+
+        <div class="upload-box">
+
+            <h2>
+                Share Your Wallpaper
+            </h2>
+
+            <p>
+                Upload your own wallpaper and share it with the Wallora community.
+            </p>
+
+            <label
+                class="upload-btn"
+                for="imageInput"
+            >
+                + Upload Wallpaper
+            </label>
+
+            <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+            >
+
+        </div>
+
+    </section>
+
+    <div
+        class="modal"
+        id="aiEditModal"
+    >
+
+        <div class="modal-content">
+
+            <button
+                class="modal-close"
+                onclick="closeAIEditor()"
+            >
+                ×
+            </button>
+
+            <div class="ai-editor-header">
+
+                <h2>
+                    ✨ AI Wallpaper Editor
+                </h2>
+
+                <p>
+                    Modify this wallpaper using a natural-language prompt.
+                    The original wallpaper will remain unchanged.
+                </p>
+
+            </div>
+
+
+            <div class="ai-editor-layout">
+
+                <!-- ORIGINAL -->
+
+                <div class="ai-panel">
+
+                    <h3>
+                        Original Wallpaper
+                    </h3>
+
+                    <div class="ai-preview">
+
+                        <img
+                            id="aiOriginalImage"
+                            src=""
+                            alt="Original wallpaper"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- RESULT -->
+
+                <div class="ai-panel">
+
+                    <h3>
+                        AI Result
+                    </h3>
+
+                    <div class="ai-preview">
+
+                        <img
+                            id="aiResultImage"
+                            src=""
+                            alt="AI generated result"
+                            style="display:none;"
+                        >
+
+                        <div
+                            class="ai-placeholder"
+                            id="aiPlaceholder"
+                        >
+                            Your AI-generated wallpaper will appear here.
+                        </div>
+
+                        <div
+                            class="ai-loading"
+                            id="aiLoading"
+                        >
+
+                            <div class="spinner"></div>
+
+                            <div>
+                                Creating your wallpaper...
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="ai-controls">
+
+                <textarea
+                    id="aiPrompt"
+                    placeholder="Example: Turn this into a cyberpunk night scene with neon lights and rain..."
+                ></textarea>
+
+                <button
+                    id="aiGenerateBtn"
+                    onclick="generateAIEdit()"
+                >
+                    ✨ Generate AI Edit
+                </button>
+
+                <div
+                    class="ai-status"
+                    id="aiStatus"
+                ></div>
+
+
+                <div
+                    class="ai-result-actions"
+                    id="aiResultActions"
+                >
+
+                    <button
+                        class="download-ai-btn"
+                        onclick="downloadAIResult()"
+                    >
+                        ↓ Download
+                    </button>
+
+                    <button
+                        class="publish-ai-btn"
+                        onclick="publishAIResult()"
+                    >
+                        🚀 Publish to Wallora
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+
+        © 2026 Wallora — Wallpaper Management & Sharing Web Application
+        Made by Nishant Bharpaga
+
+    </footer>
+
+
+    <!-- TOAST -->
+
+    <div
+        class="toast"
+        id="toast"
+    ></div>
+
+    <script>
+
+        let activeCategory = "All";
+
+        let currentAIImage = "";
+
+        let currentAIResult = "";
+
+        function showToast(message) {
+
+            const toast = document.getElementById("toast");
+
+            toast.textContent = message;
+
+            toast.classList.add("show");
+
+            setTimeout(() => {
+
+                toast.classList.remove("show");
+
+            }, 2500);
+        }
+
+        function openUpload() {
+
+            document
+                .getElementById("imageInput")
+                .click();
+
+        }
+
+
+        document
+            .getElementById("imageInput")
+            .addEventListener("change", async function () {
+
+                const file = this.files[0];
+
+                if (!file) {
+                    return;
+                }
+
+                const title =
+                    prompt(
+                        "Enter wallpaper title:",
+                        file.name
+                    );
+
+                if (!title) {
+                    return;
+                }
+
+                const category =
+                    prompt(
+                        "Enter category:",
+                        "Other"
+                    ) || "Other";
+
+
+                const formData = new FormData();
+
+                formData.append(
+                    "image",
+                    file
+                );
+
+                formData.append(
+                    "title",
+                    title
+                );
+
+                formData.append(
+                    "category",
+                    category
+                );
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/api/upload",
+                            {
+                                method: "POST",
+                                body: formData
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            data.error ||
+                            "Upload failed"
+                        );
+
+                    }
+
+
+                    addWallpaperCard(
+                        data.image_url,
+                        title,
+                        category,
+                        true
+                    );
+
+
+                    showToast(
+                        "Wallpaper uploaded successfully!"
+                    );
+
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    showToast(
+                        "Failed to upload wallpaper."
+                    );
+
+                }
+
+
+                this.value = "";
+
+            });
+
+        function addWallpaperCard(
+            imageURL,
+            title,
+            category,
+            prepend = true
+        ) {
+
+            const grid =
+                document.getElementById(
+                    "wallpaperGrid"
+                );
+
+
+            const card =
+                document.createElement("div");
+
+
+            card.className =
+                "wallpaper-card";
+
+
+            card.dataset.category =
+                category || "Other";
+
+
+            card.dataset.title =
+                title || "Wallpaper";
+
+
+            card.dataset.image =
+                imageURL;
+
+
+            card.onclick =
+                function(event) {
+
+                    openAIEditor(
+                        event,
+                        card
+                    );
+
+                };
+
+
+            card.innerHTML = `
+
+                <img
+                    src="${escapeHTML(imageURL)}"
+                    alt="${escapeHTML(title || "Wallpaper")}"
+                >
+
+                <div class="card-overlay">
+
+                    <div class="card-info">
+
+                        <div class="card-title">
+                            ${escapeHTML(title || "Wallpaper")}
+                        </div>
+
+                        <div class="card-actions">
+
+                            <button
+                                class="card-action"
+                                onclick="likeWallpaper(event, this)"
+                            >
+                                ♡
+                            </button>
+
+                            <button
+                                class="card-action"
+                                onclick="downloadWallpaper(event, this, '${escapeJS(imageURL)}')"
+                            >
+                                ↓
+                            </button>
+
+                            <button
+                                class="card-action ai-card-action"
+                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
+                            >
+                                ✨ AI
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+
+
+            if (prepend) {
+
+                grid.prepend(card);
+
+            } else {
+
+                grid.appendChild(card);
+
+            }
+
+        }
+
+        async function loadUploadedWallpapers() {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/wallpapers"
+                    );
+
+
+                if (!response.ok) {
+                    return;
+                }
+
+
+                const wallpapers =
+                    await response.json();
+
+
+                wallpapers.forEach(
+                    wallpaper => {
+
+                        addWallpaperCard(
+                            wallpaper.image_url,
+                            wallpaper.title,
+                            wallpaper.category,
+                            true
+                        );
+
+                    }
+                );
+
+
+                searchWallpapers();
+
+
+            } catch (error) {
+
+                console.error(
+                    "Could not load wallpapers:",
+                    error
+                );
+
+            }
+
+        }
+
+        function likeWallpaper(
+            event,
+            button
+        ) {
+
+            event.stopPropagation();
+
+
+            if (
+                button.textContent.trim() === "♡"
+            ) {
+
+                button.textContent = "♥";
+
+            } else {
+
+                button.textContent = "♡";
+
+            }
+
+        }
+
+        async function downloadWallpaper(
+            event,
+            button,
+            imageURL
+        ) {
+
+            event.stopPropagation();
+
+
+            try {
+
+                const response =
+                    await fetch(imageURL);
+
+
+                const blob =
+                    await response.blob();
+
+
+                const blobURL =
+                    URL.createObjectURL(blob);
+
+
+                const link =
+                    document.createElement("a");
+
+
+                link.href =
+                    blobURL;
+
+
+                link.download =
+                    "wallora-wallpaper.jpg";
+
+
+                document.body.appendChild(
+                    link
+                );
+
+
+                link.click();
+
+
+                link.remove();
+
+
+                URL.revokeObjectURL(
+                    blobURL
+                );
+
+
+                showToast(
+                    "Wallpaper downloaded!"
+                );
+
+
+            } catch (error) {
+
+                window.open(
+                    imageURL,
+                    "_blank"
+                );
+
+            }
+
+        }
+
+        function openAIEditor(
+            event,
+            card
+        ) {
+
+            if (event) {
+
+                event.stopPropagation();
+
+            }
+
+
+            if (!card) {
+                return;
+            }
+
+
+            const image =
+                card.dataset.image ||
+                card.querySelector("img")?.src;
+
+
+            if (!image) {
+                return;
+            }
+
+
+            currentAIImage =
+                image;
+
+
+            currentAIResult =
+                "";
+
+
+            document.getElementById(
+                "aiOriginalImage"
+            ).src = image;
+
+
+            document.getElementById(
+                "aiResultImage"
+            ).src = "";
+
+
+            document.getElementById(
+                "aiResultImage"
+            ).style.display =
+                "none";
+
+
+            document.getElementById(
+                "aiPlaceholder"
+            ).style.display =
+                "block";
+
+
+            document.getElementById(
+                "aiResultActions"
+            ).classList.remove(
+                "show"
+            );
+
+
+            document.getElementById(
+                "aiPrompt"
+            ).value = "";
+
+
+            document.getElementById(
+                "aiStatus"
+            ).textContent = "";
+
+
+            document.getElementById(
+                "aiEditModal"
+            ).classList.add(
+                "show"
+            );
+
+        }
+
+
+        function closeAIEditor() {
+
+            document
+                .getElementById(
+                    "aiEditModal"
+                )
+                .classList.remove(
+                    "show"
+                );
+
+        }
+
+        async function generateAIEdit() {
+
+            const prompt =
+                document
+                    .getElementById(
+                        "aiPrompt"
+                    )
+                    .value
+                    .trim();
+
+
+            if (!prompt) {
+
+                showToast(
+                    "Please enter an AI editing prompt."
+                );
+
+                return;
+
+            }
+
+
+            const loading =
+                document.getElementById(
+                    "aiLoading"
+                );
+
+
+            const button =
+                document.getElementById(
+                    "aiGenerateBtn"
+                );
+
+
+            const status =
+                document.getElementById(
+                    "aiStatus"
+                );
+
+
+            loading.classList.add(
+                "show"
+            );
+
+
+            button.disabled =
+                true;
+
+
+            button.textContent =
+                "Creating...";
+
+
+            status.textContent =
+                "AI is editing your wallpaper...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/ai-edit",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                image_url:
+                                    currentAIImage,
+
+                                prompt:
+                                    prompt
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error ||
+                        "AI editing failed"
+                    );
+
+                }
+
+
+                currentAIResult =
+                    data.image_url;
+
+
+                const resultImage =
+                    document.getElementById(
+                        "aiResultImage"
+                    );
+
+
+                resultImage.src =
+                    currentAIResult;
+
+
+                resultImage.style.display =
+                    "block";
+
+
+                document.getElementById(
+                    "aiPlaceholder"
+                ).style.display =
+                    "none";
+
+
+                document.getElementById(
+                    "aiResultActions"
+                ).classList.add(
+                    "show"
+                );
+
+
+                status.textContent =
+                    "AI edit completed successfully.";
+
+
+                showToast(
+                    "AI wallpaper created!"
+                );
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                status.textContent =
+                    error.message ||
+                    "Something went wrong.";
+
+                showToast(
+                    "AI editing failed."
+                );
+
+            } finally {
+
+                loading.classList.remove(
+                    "show"
+                );
+
+
+                button.disabled =
+                    false;
+
+
+                button.textContent =
+                    "✨ Generate AI Edit";
+
+            }
+
+        }
+
+        function useAIPrompt(text) {
+
+            document.getElementById(
+                "mainAIPrompt"
+            ).value = text;
+
+            document.getElementById(
+                "ai-wallpaper"
+            ).scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+        async function generateMainAIWallpaper() {
+
+            const prompt =
+                document
+                    .getElementById(
+                        "mainAIPrompt"
+                    )
+                    .value
+                    .trim();
+
+
+            if (!prompt) {
+
+                showToast(
+                    "Please describe your wallpaper first."
+                );
+
+                return;
+
+            }
+
+
+            const button =
+                document.getElementById(
+                    "mainAIGenerateBtn"
+                );
+
+
+            button.disabled =
+                true;
+
+
+            button.textContent =
+                "Creating wallpaper...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/ai-generate",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                prompt:
+                                    prompt
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error ||
+                        "AI generation failed"
+                    );
+
+                }
+
+
+                currentAIImage = "";
+
+                currentAIResult =
+                    data.image_url;
+
+
+                document.getElementById(
+                    "aiOriginalImage"
+                ).src =
+                    "";
+
+
+                document.getElementById(
+                    "aiPlaceholder"
+                ).textContent =
+                    "AI generated wallpaper";
+
+
+                document.getElementById(
+                    "aiPlaceholder"
+                ).style.display =
+                    "none";
+
+
+                const resultImage =
+                    document.getElementById(
+                        "aiResultImage"
+                    );
+
+
+                resultImage.src =
+                    currentAIResult;
+
+
+                resultImage.style.display =
+                    "block";
+
+
+                document.getElementById(
+                    "aiResultActions"
+                ).classList.add(
+                    "show"
+                );
+
+
+                document.getElementById(
+                    "aiPrompt"
+                ).value =
+                    prompt;
+
+
+                document.getElementById(
+                    "aiStatus"
+                ).textContent =
+                    "New AI wallpaper generated.";
+
+
+                document.getElementById(
+                    "aiEditModal"
+                ).classList.add(
+                    "show"
+                );
+
+
+                showToast(
+                    "AI wallpaper generated!"
+                );
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                showToast(
+                    error.message ||
+                    "AI generation failed."
+                );
+
+            } finally {
+
+                button.disabled =
+                    false;
+
+
+                button.textContent =
+                    "✨ Generate Wallpaper";
+
+            }
+
+        }
+
+        async function downloadAIResult() {
+
+            if (!currentAIResult) {
+
+                showToast(
+                    "No AI result available."
+                );
+
+                return;
+
+            }
+
+            try {
+
+                const response =
+                    await fetch(
+                        currentAIResult
+                    );
+
+
+                const blob =
+                    await response.blob();
+
+
+                const url =
+                    URL.createObjectURL(
+                        blob
+                    );
+
+
+                const link =
+                    document.createElement("a");
+
+
+                link.href =
+                    url;
+
+
+                link.download =
+                    "wallora-ai-wallpaper.png";
+
+
+                document.body.appendChild(
+                    link
+                );
+
+
+                link.click();
+
+
+                link.remove();
+
+
+                URL.revokeObjectURL(
+                    url
+                );
+
+
+                showToast(
+                    "AI wallpaper downloaded!"
+                );
+
+
+            } catch (error) {
+
+                window.open(
+                    currentAIResult,
+                    "_blank"
+                );
+
+            }
+
+        }
+
+        async function publishAIResult() {
+
+            if (!currentAIResult) {
+
+                showToast(
+                    "No AI result available."
+                );
+
+                return;
+
+            }
+
+
+            const title =
+                prompt(
+                    "Enter wallpaper title:",
+                    "AI Wallpaper"
+                );
+
+
+            if (!title) {
+                return;
+            }
+
+
+            const category =
+                prompt(
+                    "Enter category:",
+                    "AI"
+                ) || "AI";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/publish-ai",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+
+                                image_url:
+                                    currentAIResult,
+
+                                title:
+                                    title,
+
+                                category:
+                                    category
+
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error ||
+                        "Publishing failed"
+                    );
+
+                }
+
+
+                addWallpaperCard(
+                    data.image_url,
+                    title,
+                    category,
+                    true
+                );
+
+
+                showToast(
+                    "AI wallpaper published to Wallora!"
+                );
+
+
+                closeAIEditor();
+
+
+                document.getElementById(
+                    "wallpapers"
+                ).scrollIntoView({
+                    behavior: "smooth"
+                });
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                showToast(
+                    error.message ||
+                    "Failed to publish AI wallpaper."
+                );
+
+            }
+
+        }
+
+        function filterCategory(
+            category,
+            button
+        ) {
+
+            activeCategory =
+                category.trim();
+
+
+            document
+                .querySelectorAll(
+                    ".category-btn"
+                )
+                .forEach(btn => {
+
+                    btn.classList.remove(
+                        "active"
+                    );
+
+                });
+
+
+            button.classList.add(
+                "active"
+            );
+
+
+            document.getElementById(
+                "searchInput"
+            ).value = "";
+
+
+            const cards =
+                document.querySelectorAll(
+                    ".wallpaper-card"
+                );
+
+
+            cards.forEach(card => {
+
+                const cardCategory =
+                    (
+                        card.dataset.category ||
+                        ""
+                    )
+                    .trim()
+                    .toLowerCase();
+
+
+                if (
+                    activeCategory === "All" ||
+                    cardCategory ===
+                    activeCategory.toLowerCase()
+                ) {
+
+                    card.style.display =
+                        "inline-block";
+
+                } else {
+
+                    card.style.display =
+                        "none";
+
+                }
+
+            });
+
+        }
+
+        function searchWallpapers() {
+
+            const search =
+                document
+                    .getElementById(
+                        "searchInput"
+                    )
+                    .value
+                    .trim()
+                    .toLowerCase();
+
+
+            const cards =
+                document.querySelectorAll(
+                    ".wallpaper-card"
+                );
+
+
+            cards.forEach(card => {
+
+                const title =
+                    (
+                        card.dataset.title ||
+                        ""
+                    )
+                    .toLowerCase();
+
+
+                const category =
+                    (
+                        card.dataset.category ||
+                        ""
+                    )
+                    .toLowerCase();
+
+
+                const categoryMatch =
+                    activeCategory === "All" ||
+                    category ===
+                    activeCategory.toLowerCase();
+
+
+                const searchMatch =
+                    !search ||
+                    title.includes(search) ||
+                    category.includes(search);
+
+
+                if (
+                    categoryMatch &&
+                    searchMatch
+                ) {
+
+                    card.style.display =
+                        "inline-block";
+
+                } else {
+
+                    card.style.display =
+                        "none";
+
+                }
+
+            });
+
+        }
+
+        function escapeHTML(value) {
+
+            return String(value)
+                .replace(
+                    /&/g,
+                    "&amp;"
+                )
+                .replace(
+                    /</g,
+                    "&lt;"
+                )
+                .replace(
+                    />/g,
+                    "&gt;"
+                )
+                .replace(
+                    /"/g,
+                    "&quot;"
+                )
+                .replace(
+                    /'/g,
+                    "&#039;"
+                );
+
+        }
+
+
+        function escapeJS(value) {
+
+            return String(value)
+                .replace(
+                    /\\/g,
+                    "\\\\"
+                )
+                .replace(
+                    /'/g,
+                    "\\'"
+                )
+                .replace(
+                    /\n/g,
+                    "\\n"
+                )
+                .replace(
+                    /\r/g,
+                    "\\r"
+                );
+
+        }
+
+        document
+            .getElementById(
+                "aiEditModal"
+            )
+            .addEventListener(
+                "click",
+                function(event) {
+
+                    if (
+                        event.target ===
+                        this
+                    ) {
+
+                        closeAIEditor();
+
+                    }
+
+                }
+            );
+
+        document.addEventListener(
+            "keydown",
+            function(event) {
+
+                if (
+                    event.key === "Escape"
+                ) {
+
+                    closeAIEditor();
+
+                }
+
+            }
+        );
+
+        document
+            .querySelectorAll(
+                ".nav-links a"
+            )
+            .forEach(link => {
+
+                link.addEventListener(
+                    "click",
+                    function() {
+
+                        document
+                            .querySelectorAll(
+                                ".nav-links a"
+                            )
+                            .forEach(item => {
+
+                                item.classList.remove(
+                                    "active"
+                                );
+
+                            });
+
+
+                        this.classList.add(
+                            "active"
+                        );
+
+                    }
+                );
+
+            });
+
+        loadUploadedWallpapers();
+
+    </script>
+
+</body>
+</html>
