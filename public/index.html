@@ -1,863 +1,797 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Wallora — Wallpaper Management & Sharing</title>
+    <title>Wallora — Wallpapers at a Glance</title>
 
     <style>
+        :root {
+            color-scheme: dark;
+            --bg: #101115;
+            --surface: #191b21;
+            --glass: rgba(27,29,36,.85);
+            --border: rgba(255,255,255,.09);
+            --soft: rgba(255,255,255,.05);
+            --text: #f3f3f7;
+            --muted: #9698a5;
+            --accent: #bca6ff;
+            --accent-bg: #bca6ff;
+            --accent-text: #201735;
+            --danger: #ff969e;
+            --shadow: 0 15px 50px rgba(0,0,0,.2);
+        }
+
+        html[data-theme="light"] {
+            color-scheme: light;
+            --bg: #f4f4f8;
+            --surface: #fff;
+            --glass: rgba(255,255,255,.85);
+            --border: rgba(0,0,0,.09);
+            --soft: rgba(0,0,0,.04);
+            --text: #24232d;
+            --muted: #777482;
+            --accent: #7352ba;
+            --accent-bg: #7352ba;
+            --accent-text: #fff;
+            --danger: #d52d48;
+            --shadow: 0 15px 50px rgba(0,0,0,.06);
+        }
+
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
-
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: #080808;
-            color: #fff;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
             min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.5;
         }
 
-        button,
-        input,
-        textarea {
-            font-family: inherit;
+        [hidden] {
+            display: none !important;
+        }
+
+        button, input, textarea, select {
+            font: inherit;
+            color: inherit;
         }
 
         button {
             cursor: pointer;
+            transition: background .18s, color .18s,
+                border-color .18s;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        h1, h2, h3, p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(30px, 4vw, 43px);
+            letter-spacing: -1.8px;
+            line-height: 1.15;
+        }
+
+        h2 {
+            font-size: 23px;
+            letter-spacing: -.7px;
+        }
+
+        .glass {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: var(--shadow);
+            border-radius: 22px;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .small {
+            font-size: 12px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .stack {
+            display: grid;
+            gap: 13px;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--soft);
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .btn:hover {
+            background: var(--border);
+        }
+
+        .primary {
+            background: var(--accent-bg);
+            color: var(--accent-text);
+            border-color: transparent;
+        }
+
+        .primary:hover {
+            background: var(--accent-bg);
+            filter: brightness(1.08);
+        }
+
+        .danger {
+            color: var(--danger);
+        }
+
+        .selected {
+            background: var(--border);
+            color: var(--accent);
+        }
+
+        .icon {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            display: block;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            padding: 8px;
+        }
+
+        .selected .icon {
+            fill: currentColor;
+        }
+
+        /* NAVIGATION */
+
+        .nav-shell {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 3% 0;
         }
 
         .navbar {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-
-            height: 72px;
+            max-width: 1600px;
+            min-height: 66px;
+            margin: auto;
+            padding: 10px 18px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-
-            padding: 0 6%;
-
-            background: rgba(8, 8, 8, 0.92);
-            backdrop-filter: blur(15px);
-
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            gap: 20px;
+            border-radius: 19px;
         }
 
         .logo {
-            font-size: 27px;
+            font-size: 26px;
             font-weight: 800;
-            letter-spacing: -1px;
+            letter-spacing: -1.6px;
+            border: none;
+            background: transparent;
+            padding: 0;
         }
 
         .logo span {
-            color: #8b5cf6;
+            color: var(--accent);
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 30px;
+            gap: 5px;
         }
 
-        .nav-links a {
-            color: #aaa;
-            text-decoration: none;
-            font-size: 14px;
-            transition: 0.2s;
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active {
-            color: #fff;
-        }
-
-        .upload-nav-btn {
-            background: #fff;
-            color: #000 !important;
-            padding: 10px 17px;
-            border-radius: 10px;
-            font-weight: 600;
-        }
-
-        .hero {
-            min-height: 570px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            text-align: center;
-
-            padding: 80px 20px;
-
-            background:
-                linear-gradient(
-                    rgba(0,0,0,0.5),
-                    rgba(0,0,0,0.85)
-                ),
-                url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2000&q=90")
-                center/cover no-repeat;
-        }
-
-        .hero-content {
-            max-width: 900px;
-        }
-
-        .hero h1 {
-            font-size: clamp(45px, 7vw, 82px);
-            line-height: 0.95;
-            letter-spacing: -4px;
-            margin-bottom: 25px;
-        }
-
-        .hero h1 span {
-            color: #8b5cf6;
-        }
-
-        .hero p {
-            color: #c8c8c8;
-            font-size: 18px;
-            max-width: 650px;
-            margin: 0 auto 30px;
-            line-height: 1.6;
-        }
-
-        .search-box {
-            max-width: 650px;
-            margin: auto;
-
-            display: flex;
-            align-items: center;
-
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2);
-
-            border-radius: 15px;
-            padding: 7px;
-
-            backdrop-filter: blur(15px);
-        }
-
-        .search-box input {
-            flex: 1;
-
-            border: none;
-            outline: none;
-
+        .nav-link {
             background: transparent;
-            color: white;
-
-            padding: 14px 16px;
-            font-size: 15px;
-        }
-
-        .search-box input::placeholder {
-            color: #aaa;
-        }
-
-        .search-box button {
             border: none;
-            background: #8b5cf6;
-            color: white;
-
-            padding: 13px 22px;
             border-radius: 10px;
-
+            color: var(--muted);
+            padding: 10px 13px;
             font-weight: 600;
         }
 
-        .section {
-            width: 90%;
-            max-width: 1400px;
-            margin: auto;
-            padding: 75px 0;
+        .nav-link.active,
+        .nav-link:hover {
+            background: var(--soft);
+            color: var(--text);
         }
 
-        .section-heading {
-            margin-bottom: 30px;
+        .account {
+            max-width: 200px;
+            overflow: hidden;
         }
 
-        .section-heading h2 {
-            font-size: 32px;
+        .account-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* MAIN CONTENT */
+
+        .container {
+            width: 94%;
+            max-width: 1530px;
+            margin: 24px auto;
+        }
+
+        .intro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            padding: 15px 0 20px;
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 2px;
+            text-transform: uppercase;
             margin-bottom: 8px;
         }
 
-        .section-heading p {
-            color: #888;
+        .intro p {
+            margin-top: 8px;
         }
 
-        .ai-section {
-            padding-top: 70px;
-        }
-
-        .ai-creator {
-            position: relative;
-            overflow: hidden;
-
-            padding: 40px;
-
-            border-radius: 24px;
-
-            background:
-                radial-gradient(
-                    circle at top right,
-                    rgba(139,92,246,0.28),
-                    transparent 35%
-                ),
-                linear-gradient(
-                    135deg,
-                    #17111f,
-                    #0d0d0d
-                );
-
-            border: 1px solid rgba(139,92,246,0.25);
-        }
-
-        .ai-badge {
-            display: inline-flex;
+        .search-box {
+            width: min(470px,43%);
+            display: flex;
             align-items: center;
-
-            padding: 7px 12px;
-
-            background: rgba(139,92,246,0.15);
-            color: #b79aff;
-
-            border: 1px solid rgba(139,92,246,0.25);
-
-            border-radius: 100px;
-
-            font-size: 12px;
-            font-weight: 700;
-
-            margin-bottom: 15px;
+            gap: 10px;
+            padding: 9px 13px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 15px;
         }
 
-        .ai-creator h2 {
-            font-size: 34px;
-            margin-bottom: 10px;
-        }
-
-        .ai-creator > p {
-            color: #aaa;
-            margin-bottom: 25px;
-            line-height: 1.5;
-        }
-
-        .ai-input-area {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .ai-input-area textarea {
-            width: 100%;
-            min-height: 110px;
-
-            resize: vertical;
-
-            padding: 16px;
-
-            color: white;
-            background: #090909;
-
-            border: 1px solid #292929;
-            border-radius: 14px;
-
-            outline: none;
-
-            font-size: 15px;
-            line-height: 1.5;
-        }
-
-        .ai-input-area textarea:focus {
-            border-color: #8b5cf6;
-        }
-
-        .ai-generate-btn {
-            align-self: flex-start;
-
+        .search-box input {
+            background: transparent;
             border: none;
-
-            background: #8b5cf6;
-            color: white;
-
-            padding: 13px 22px;
-
-            border-radius: 10px;
-
-            font-weight: 700;
-        }
-
-        .ai-generate-btn:hover {
-            background: #7445df;
-        }
-
-        .ai-examples {
-            margin-top: 18px;
-
-            display: flex;
-            flex-wrap: wrap;
-            gap: 9px;
-        }
-
-        .ai-example {
-            border: 1px solid #303030;
-            background: #111;
-            color: #aaa;
-
-            padding: 8px 12px;
-
-            border-radius: 8px;
-
-            font-size: 12px;
-        }
-
-        .ai-example:hover {
-            color: white;
-            border-color: #8b5cf6;
+            min-width: 0;
+            flex: 1;
+            outline: none;
+            padding: 7px;
         }
 
         .categories {
             display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 5px 0 15px;
         }
 
-        .category-btn {
-            border: 1px solid #2a2a2a;
-
-            background: #111;
-            color: #999;
-
-            padding: 11px 18px;
-
-            border-radius: 10px;
-
-            transition: 0.2s;
+        .chip {
+            border: 1px solid var(--border);
+            background: var(--soft);
+            border-radius: 30px;
+            padding: 8px 17px;
+            white-space: nowrap;
+            font-weight: 500;
         }
 
-        .category-btn:hover {
-            color: white;
-            border-color: #555;
+        .chip.active {
+            background: var(--accent-bg);
+            color: var(--accent-text);
+            border-color: transparent;
         }
 
-        .category-btn.active {
-            background: #fff;
-            color: #000;
-            border-color: #fff;
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 8px 0 17px;
         }
 
-        .wallpaper-grid {
-            columns: 4 250px;
-            column-gap: 18px;
+        select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 10px;
+        }
+
+        /* WALLPAPER GALLERY */
+
+        .masonry {
+            columns: 4 245px;
+            column-gap: 17px;
         }
 
         .wallpaper-card {
-            position: relative;
-
             display: inline-block;
             width: 100%;
-
-            margin-bottom: 18px;
-
-            overflow: hidden;
-
-            background: #111;
-            border-radius: 15px;
-
             break-inside: avoid;
-
-            cursor: pointer;
+            margin-bottom: 17px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            overflow: hidden;
+            vertical-align: top;
         }
 
-        .wallpaper-card img {
-            width: 100%;
+        .wallpaper-image {
+            position: relative;
             display: block;
-
-            transition: transform 0.35s ease;
+            padding: 0;
+            width: 100%;
+            border: none;
+            overflow: hidden;
+            background: var(--soft);
+            cursor: zoom-in;
         }
 
-        .wallpaper-card:hover img {
-            transform: scale(1.04);
+        .wallpaper-image img {
+            width: 100%;
+            height: auto;
+            min-height: 100px;
+            max-height: 650px;
+            display: block;
+            object-fit: cover;
+            transition: transform .3s ease;
         }
 
-        .card-overlay {
-            position: absolute;
-            inset: 0;
-
-            display: flex;
-            align-items: flex-end;
-
-            padding: 15px;
-
-            opacity: 0;
-
-            background:
-                linear-gradient(
-                    transparent 40%,
-                    rgba(0,0,0,0.85)
-                );
-
-            transition: 0.25s;
-        }
-
-        .wallpaper-card:hover .card-overlay {
-            opacity: 1;
+        @media (hover: hover) {
+            .wallpaper-image:hover img {
+                transform: scale(1.025);
+            }
         }
 
         .card-info {
-            width: 100%;
+            padding: 12px;
         }
 
         .card-title {
-            font-weight: 700;
-            margin-bottom: 8px;
+            font-weight: 650;
+            margin-bottom: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .creator {
+            color: var(--muted);
+            background: transparent;
+            border: none;
+            padding: 0;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+
+        .creator:hover {
+            color: var(--accent);
         }
 
         .card-actions {
             display: flex;
-            gap: 7px;
-        }
-
-        .card-action {
-            border: none;
-
-            background: rgba(255,255,255,0.15);
-            color: white;
-
-            padding: 7px 10px;
-
-            border-radius: 8px;
-
-            font-size: 12px;
-
-            backdrop-filter: blur(8px);
-        }
-
-        .card-action:hover {
-            background: rgba(255,255,255,0.3);
-        }
-
-        .ai-card-action {
-            background: #8b5cf6;
-        }
-
-        .upload-section {
-            text-align: center;
-        }
-
-        .upload-box {
-            border: 1px dashed #444;
-
-            padding: 55px 20px;
-
-            border-radius: 20px;
-
-            background: #0e0e0e;
-        }
-
-        .upload-box h2 {
-            margin-bottom: 10px;
-        }
-
-        .upload-box p {
-            color: #777;
-            margin-bottom: 20px;
-        }
-
-        .upload-btn {
-            display: inline-block;
-
-            background: white;
-            color: black;
-
-            padding: 12px 20px;
-
-            border-radius: 10px;
-
-            font-weight: 700;
-
-            cursor: pointer;
-        }
-
-        #imageInput {
-            display: none;
-        }
-
-        .modal {
-            position: fixed;
-            inset: 0;
-
-            z-index: 3000;
-
-            display: none;
             align-items: center;
-            justify-content: center;
-
-            padding: 20px;
-
-            background: rgba(0,0,0,0.82);
-
-            backdrop-filter: blur(10px);
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 11px;
         }
 
-        .modal.show {
-            display: flex;
-        }
-
-        .modal-content {
-            position: relative;
-
-            width: min(1100px, 100%);
-            max-height: 90vh;
-
-            overflow: auto;
-
-            background: #111;
-
-            border: 1px solid #292929;
-
-            border-radius: 20px;
-
-            padding: 25px;
-        }
-
-        .modal-close {
+        .ai-tag {
             position: absolute;
-
-            top: 15px;
-            right: 15px;
-
-            width: 38px;
-            height: 38px;
-
-            border: none;
-
-            background: rgba(255,255,255,0.1);
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,.55);
             color: white;
-
-            border-radius: 50%;
-
-            font-size: 20px;
-
-            z-index: 5;
+            border-radius: 30px;
+            padding: 4px 10px;
+            font-size: 11px;
         }
 
-        .modal-image {
-            width: 100%;
-            max-height: 65vh;
-
-            object-fit: contain;
-
-            border-radius: 12px;
-
-            background: #050505;
-        }
-
-        .ai-editor-header {
+        .empty {
+            padding: 25px 20px;
+            border: 1px dashed var(--border);
+            border-radius: 17px;
+            text-align: center;
+            color: var(--muted);
             margin-bottom: 20px;
         }
 
-        .ai-editor-header h2 {
-            font-size: 28px;
-            margin-bottom: 6px;
+        .center {
+            text-align: center;
+            margin: 15px 0 25px;
         }
 
-        .ai-editor-header p {
-            color: #888;
-            font-size: 14px;
+        .sample-section {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
         }
 
-        .ai-editor-layout {
+        /* PROFILES */
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            border-radius: 50%;
+            display: inline-grid;
+            place-items: center;
+            background: var(--soft);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            font-weight: 700;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar.large {
+            width: 90px;
+            height: 90px;
+            font-size: 32px;
+        }
+
+        .profile-header {
+            padding: 27px;
+            display: flex;
+            align-items: center;
+            gap: 23px;
+            flex-wrap: wrap;
+        }
+
+        .profile-info {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+
+        .profile-stats button {
+            padding: 0;
+            background: none;
+            border: none;
+            text-align: left;
+        }
+
+        .profile-stats strong {
+            display: block;
+            font-size: 18px;
+        }
+
+        .profile-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 23px 0;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* AI STUDIO */
+
+        .studio-grid {
             display: grid;
-
-            grid-template-columns: 1fr 1fr;
-
+            grid-template-columns:
+                minmax(250px,.8fr) minmax(0,1.2fr);
             gap: 20px;
+            margin-top: 23px;
         }
 
-        .ai-panel {
-            background: #090909;
-
-            border: 1px solid #242424;
-
-            border-radius: 15px;
-
-            padding: 15px;
-        }
-
-        .ai-panel h3 {
-            font-size: 14px;
-            margin-bottom: 12px;
-            color: #bbb;
+        .panel {
+            padding: 23px;
         }
 
         .ai-preview {
-            position: relative;
-
-            min-height: 300px;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            background: #050505;
-
-            border-radius: 10px;
-
+            min-height: 320px;
+            padding: 13px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            border-radius: 17px;
+            border: 1px dashed var(--border);
             overflow: hidden;
         }
 
         .ai-preview img {
-            width: 100%;
-            max-height: 55vh;
-
+            max-width: 100%;
+            max-height: 65vh;
             object-fit: contain;
-        }
-
-        .ai-placeholder {
-            color: #555;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .ai-loading {
-            display: none;
-
-            position: absolute;
-            inset: 0;
-
-            align-items: center;
-            justify-content: center;
-
-            flex-direction: column;
-            gap: 12px;
-
-            background: rgba(0,0,0,0.75);
-
-            z-index: 2;
-        }
-
-        .ai-loading.show {
-            display: flex;
-        }
-
-        .spinner {
-            width: 35px;
-            height: 35px;
-
-            border: 3px solid #333;
-            border-top-color: #8b5cf6;
-
-            border-radius: 50%;
-
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        .ai-controls {
-            margin-top: 20px;
-        }
-
-        .ai-controls textarea {
-            width: 100%;
-
-            min-height: 90px;
-
-            padding: 14px;
-
-            resize: vertical;
-
-            color: white;
-
-            background: #090909;
-
-            border: 1px solid #2a2a2a;
-
             border-radius: 12px;
-
-            outline: none;
         }
 
-        .ai-controls textarea:focus {
-            border-color: #8b5cf6;
+        .notice {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--muted);
+            background: var(--soft);
         }
 
-        .ai-controls button {
-            margin-top: 10px;
+        /* FORMS AND MODALS */
 
-            border: none;
-
-            background: #8b5cf6;
-            color: white;
-
-            padding: 12px 18px;
-
-            border-radius: 9px;
-
-            font-weight: 700;
+        dialog {
+            padding: 0;
+            width: min(500px,94vw);
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 23px;
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 25px 100px rgba(0,0,0,.4);
         }
 
-        .ai-status {
-            margin-top: 10px;
-
-            color: #888;
-
-            font-size: 13px;
+        dialog::backdrop {
+            background: rgba(5,5,10,.72);
         }
 
-        .ai-result-actions {
-            display: none;
-
-            gap: 10px;
-
-            margin-top: 15px;
+        dialog.wide {
+            width: min(1100px,94vw);
         }
 
-        .ai-result-actions.show {
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-header {
             display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
         }
 
-        .download-ai-btn {
-            border: none;
-
-            background: white;
-            color: black;
-
-            padding: 11px 18px;
-
-            border-radius: 9px;
-
-            font-weight: 700;
+        .field {
+            display: grid;
+            gap: 6px;
+            font-weight: 600;
         }
 
-        .publish-ai-btn {
-            border: none;
-
-            background: #8b5cf6;
-            color: white;
-
-            padding: 11px 18px;
-
-            border-radius: 9px;
-
-            font-weight: 700;
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            min-width: 0;
+            padding: 12px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--soft);
         }
 
-        footer {
-            margin-top: 50px;
+        .field textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
 
-            padding: 35px 6%;
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 14px 0;
+        }
 
-            border-top: 1px solid #1e1e1e;
+        .detail-layout {
+            display: grid;
+            grid-template-columns:
+                minmax(0,1.5fr) minmax(240px,1fr);
+            gap: 24px;
+        }
 
-            color: #666;
+        .detail-image {
+            width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 14px;
+            background: var(--soft);
+            display: block;
+        }
 
-            text-align: center;
+        .file-preview {
+            max-width: 100%;
+            max-height: 190px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
 
+        .status {
             font-size: 13px;
+            min-height: 20px;
+            color: var(--muted);
+        }
+
+        .status.error {
+            color: var(--danger);
         }
 
         .toast {
             position: fixed;
-
-            bottom: 25px;
-            right: 25px;
-
-            z-index: 5000;
-
-            background: #fff;
-            color: #000;
-
-            padding: 13px 18px;
-
-            border-radius: 10px;
-
-            font-size: 14px;
-            font-weight: 600;
-
-            transform: translateY(100px);
-
-            opacity: 0;
-
-            transition: 0.3s;
+            right: 22px;
+            bottom: 22px;
+            max-width: min(430px,90vw);
+            padding: 14px 19px;
+            z-index: 9999;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
         }
 
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
+        .toast.error {
+            color: var(--danger);
         }
 
-        @media (max-width: 800px) {
+        .person {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+        }
 
-            .nav-links {
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 35px 0 15px;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 900px) {
+            .navbar {
+                gap: 10px;
+            }
+
+            .masonry {
+                columns: 3 180px;
+            }
+
+            .account-name {
                 display: none;
             }
 
-            .hero {
-                min-height: 500px;
-            }
-
-            .hero h1 {
-                letter-spacing: -2px;
-            }
-
-            .ai-editor-layout {
+            .studio-grid,
+            .detail-layout {
                 grid-template-columns: 1fr;
-            }
-
-            .ai-creator {
-                padding: 25px;
-            }
-
-            .wallpaper-grid {
-                columns: 2 160px;
             }
         }
 
-        @media (max-width: 500px) {
-
-            .section {
-                width: 92%;
+        @media (max-width: 600px) {
+            .navbar {
+                flex-wrap: wrap;
+                padding: 10px;
             }
 
-            .wallpaper-grid {
-                columns: 1;
+            .nav-links {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                border-top: 1px solid var(--border);
+                padding-top: 7px;
+            }
+
+            .logo {
+                font-size: 23px;
+            }
+
+            .container {
+                margin-top: 13px;
+            }
+
+            .intro {
+                display: block;
+                padding: 8px 0 15px;
             }
 
             .search-box {
-                flex-direction: column;
-                background: rgba(255,255,255,0.08);
-            }
-
-            .search-box input {
                 width: 100%;
+                margin-top: 15px;
             }
 
-            .search-box button {
-                width: 100%;
+            .masonry {
+                columns: 2;
+                column-gap: 9px;
             }
 
-            .ai-result-actions {
-                flex-direction: column;
+            .wallpaper-card {
+                border-radius: 12px;
+                margin-bottom: 9px;
             }
 
-            .ai-result-actions button {
-                width: 100%;
+            .card-info {
+                padding: 9px;
+            }
+
+            .card-actions {
+                gap: 4px;
+            }
+
+            .icon-btn {
+                width: 30px;
+                height: 30px;
+                padding: 6px;
+            }
+
+            .icon-btn .icon {
+                width: 15px;
+                height: 15px;
+            }
+
+            .profile-header,
+            .panel,
+            .modal-body {
+                padding: 16px;
+            }
+
+            .profile-stats {
+                gap: 13px;
+            }
+
+            .avatar.large {
+                width: 65px;
+                height: 65px;
+            }
+
+            .ai-preview {
+                min-height: 200px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                animation: none !important;
             }
         }
     </style>
@@ -865,715 +799,342 @@
 
 <body>
 
-    <nav class="navbar">
+<header class="nav-shell">
 
-        <div class="logo">
-            Wall<span>ora</span>
-        </div>
+    <nav class="navbar glass">
+
+        <button class="logo" id="logo">
+            Wall<span>ora.</span>
+        </button>
 
         <div class="nav-links">
 
-            <a href="#home" class="active">Home</a>
+            <button class="nav-link active" data-view="home">
+                Discover
+            </button>
 
-            <a href="#categories">Categories</a>
+            <button class="nav-link" data-view="studio">
+                AI Studio
+            </button>
 
-            <a href="#wallpapers">Latest</a>
+            <button class="nav-link" data-view="profile">
+                My Profile
+            </button>
 
-            <a href="#ai-wallpaper">AI Wallpaper</a>
+        </div>
 
-            <a href="#upload">Upload</a>
+        <div class="spacer"></div>
 
-            <a href="#upload" class="upload-nav-btn">
-                Upload Wallpaper
-            </a>
+        <div class="row">
+
+            <button class="btn icon-btn"
+                    id="themeButton"
+                    aria-label="Switch appearance">
+            </button>
+
+            <button class="btn primary" id="uploadButton">
+                + Upload
+            </button>
+
+            <button class="btn account" id="accountButton">
+                Sign in
+            </button>
 
         </div>
 
     </nav>
 
-    <section class="hero" id="home">
+</header>
 
-        <div class="hero-content">
+<main class="container">
 
-            <h1>
-                Find Your<br>
-                <span>Perfect Wallpaper.</span>
-            </h1>
+    <!-- DISCOVER PAGE -->
 
-            <p>
-                Discover beautiful wallpapers, explore new styles,
-                and create your own AI-powered wallpapers with Wallora.
-            </p>
+    <section id="homeView">
 
-            <div class="search-box">
+        <div class="intro">
 
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Search wallpapers..."
-                    onkeyup="searchWallpapers()"
-                >
+            <div>
 
-                <button onclick="searchWallpapers()">
-                    Search
-                </button>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <section class="section ai-section" id="ai-wallpaper">
-
-        <div class="ai-creator">
-
-            <div class="ai-badge">
-                ✨ AI POWERED
-            </div>
-
-            <h2>
-                Create Your Own Wallpaper
-            </h2>
-
-            <p>
-                Describe the wallpaper you want and let AI create
-                a completely new wallpaper for you.
-            </p>
-
-            <div class="ai-input-area">
-
-                <textarea
-                    id="mainAIPrompt"
-                    placeholder="Example: A futuristic cyberpunk city at night, neon lights, rain, cinematic, ultra detailed..."
-                ></textarea>
-
-                <button
-                    class="ai-generate-btn"
-                    id="mainAIGenerateBtn"
-                    onclick="generateMainAIWallpaper()"
-                >
-                    ✨ Generate Wallpaper
-                </button>
-
-            </div>
-
-            <div class="ai-examples">
-
-                <button
-                    class="ai-example"
-                    onclick="useAIPrompt('A futuristic cyberpunk city at night with neon lights, rain and cinematic atmosphere')"
-                >
-                    Cyberpunk City
-                </button>
-
-                <button
-                    class="ai-example"
-                    onclick="useAIPrompt('Beautiful mountain landscape during golden sunset, realistic photography')"
-                >
-                    Mountain Sunset
-                </button>
-
-                <button
-                    class="ai-example"
-                    onclick="useAIPrompt('Minimal black AMOLED wallpaper with subtle glowing geometric shapes')"
-                >
-                    AMOLED
-                </button>
-
-                <button
-                    class="ai-example"
-                    onclick="useAIPrompt('Japanese anime style city street at night with glowing lanterns and rain')"
-                >
-                    Anime
-                </button>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <section class="section" id="categories">
-
-        <div class="section-heading">
-
-            <h2>
-                Categories
-            </h2>
-
-            <p>
-                Explore wallpapers by category.
-            </p>
-
-        </div>
-
-        <div class="categories">
-
-            <button
-                class="category-btn active"
-                onclick="filterCategory('All', this)"
-            >
-                All
-            </button>
-
-            <button
-                class="category-btn"
-                onclick="filterCategory('Nature', this)"
-            >
-                Nature
-            </button>
-
-            <button
-                class="category-btn"
-                onclick="filterCategory('Cars', this)"
-            >
-                Cars
-            </button>
-
-            <button
-                class="category-btn"
-                onclick="filterCategory('Anime', this)"
-            >
-                Anime
-            </button>
-
-            <button
-                class="category-btn"
-                onclick="filterCategory('Minimal', this)"
-            >
-                Minimal
-            </button>
-
-            <button
-                class="category-btn"
-                onclick="filterCategory('Space', this)"
-            >
-                Space
-            </button>
-
-            <button
-                class="category-btn"
-                onclick="filterCategory('Abstract', this)"
-            >
-                Abstract
-            </button>
-
-            <button
-                class="category-btn"
-                onclick="filterCategory('Architecture', this)"
-            >
-                Architecture
-            </button>
-
-        </div>
-
-    </section>
-
-    <section class="section" id="wallpapers">
-
-        <div class="section-heading">
-
-            <h2>
-                Latest Wallpapers
-            </h2>
-
-            <p>
-                Discover the latest wallpapers uploaded to Wallora.
-            </p>
-
-        </div>
-
-        <div
-            class="wallpaper-grid"
-            id="wallpaperGrid"
-        >
-
-            <!-- DEFAULT WALLPAPERS -->
-
-            <div
-                class="wallpaper-card"
-                data-category="Nature"
-                data-title="Mountain Landscape"
-                data-image="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=90"
-                onclick="openAIEditor(event, this)"
-            >
-
-                <img
-                    src="https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=90"
-                    alt="Mountain Landscape"
-                >
-
-                <div class="card-overlay">
-
-                    <div class="card-info">
-
-                        <div class="card-title">
-                            Mountain Landscape
-                        </div>
-
-                        <div class="card-actions">
-
-                            <button
-                                class="card-action"
-                                onclick="likeWallpaper(event, this)"
-                            >
-                                ♡
-                            </button>
-
-                            <button
-                                class="card-action"
-                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=90')"
-                            >
-                                ↓
-                            </button>
-
-                            <button
-                                class="card-action ai-card-action"
-                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
-                            >
-                                ✨ AI
-                            </button>
-
-                        </div>
-
-                    </div>
-
+                <div class="eyebrow">
+                    Wallpapers at a Glance
                 </div>
 
-            </div>
+                <h1>Find your next wallpaper.</h1>
 
-
-            <div
-                class="wallpaper-card"
-                data-category="Cars"
-                data-title="Sports Car"
-                data-image="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=90"
-                onclick="openAIEditor(event, this)"
-            >
-
-                <img
-                    src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=90"
-                    alt="Sports Car"
-                >
-
-                <div class="card-overlay">
-
-                    <div class="card-info">
-
-                        <div class="card-title">
-                            Sports Car
-                        </div>
-
-                        <div class="card-actions">
-
-                            <button
-                                class="card-action"
-                                onclick="likeWallpaper(event, this)"
-                            >
-                                ♡
-                            </button>
-
-                            <button
-                                class="card-action"
-                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=90')"
-                            >
-                                ↓
-                            </button>
-
-                            <button
-                                class="card-action ai-card-action"
-                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
-                            >
-                                ✨ AI
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div
-                class="wallpaper-card"
-                data-category="Space"
-                data-title="Galaxy"
-                data-image="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=90"
-                onclick="openAIEditor(event, this)"
-            >
-
-                <img
-                    src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=90"
-                    alt="Galaxy"
-                >
-
-                <div class="card-overlay">
-
-                    <div class="card-info">
-
-                        <div class="card-title">
-                            Galaxy
-                        </div>
-
-                        <div class="card-actions">
-
-                            <button
-                                class="card-action"
-                                onclick="likeWallpaper(event, this)"
-                            >
-                                ♡
-                            </button>
-
-                            <button
-                                class="card-action"
-                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1200&q=90')"
-                            >
-                                ↓
-                            </button>
-
-                            <button
-                                class="card-action ai-card-action"
-                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
-                            >
-                                ✨ AI
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div
-                class="wallpaper-card"
-                data-category="Architecture"
-                data-title="Modern Architecture"
-                data-image="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=90"
-                onclick="openAIEditor(event, this)"
-            >
-
-                <img
-                    src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=90"
-                    alt="Modern Architecture"
-                >
-
-                <div class="card-overlay">
-
-                    <div class="card-info">
-
-                        <div class="card-title">
-                            Modern Architecture
-                        </div>
-
-                        <div class="card-actions">
-
-                            <button
-                                class="card-action"
-                                onclick="likeWallpaper(event, this)"
-                            >
-                                ♡
-                            </button>
-
-                            <button
-                                class="card-action"
-                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=90')"
-                            >
-                                ↓
-                            </button>
-
-                            <button
-                                class="card-action ai-card-action"
-                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
-                            >
-                                ✨ AI
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div
-                class="wallpaper-card"
-                data-category="Nature"
-                data-title="Forest"
-                data-image="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=90"
-                onclick="openAIEditor(event, this)"
-            >
-
-                <img
-                    src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=90"
-                    alt="Forest"
-                >
-
-                <div class="card-overlay">
-
-                    <div class="card-info">
-
-                        <div class="card-title">
-                            Forest
-                        </div>
-
-                        <div class="card-actions">
-
-                            <button
-                                class="card-action"
-                                onclick="likeWallpaper(event, this)"
-                            >
-                                ♡
-                            </button>
-
-                            <button
-                                class="card-action"
-                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=90')"
-                            >
-                                ↓
-                            </button>
-
-                            <button
-                                class="card-action ai-card-action"
-                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
-                            >
-                                ✨ AI
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div
-                class="wallpaper-card"
-                data-category="Minimal"
-                data-title="Minimal Desk"
-                data-image="https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1200&q=90"
-                onclick="openAIEditor(event, this)"
-            >
-
-                <img
-                    src="https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1200&q=90"
-                    alt="Minimal Desk"
-                >
-
-                <div class="card-overlay">
-
-                    <div class="card-info">
-
-                        <div class="card-title">
-                            Minimal Desk
-                        </div>
-
-                        <div class="card-actions">
-
-                            <button
-                                class="card-action"
-                                onclick="likeWallpaper(event, this)"
-                            >
-                                ♡
-                            </button>
-
-                            <button
-                                class="card-action"
-                                onclick="downloadWallpaper(event, this, 'https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1200&q=90')"
-                            >
-                                ↓
-                            </button>
-
-                            <button
-                                class="card-action ai-card-action"
-                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
-                            >
-                                ✨ AI
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-    <section class="section upload-section" id="upload">
-
-        <div class="upload-box">
-
-            <h2>
-                Share Your Wallpaper
-            </h2>
-
-            <p>
-                Upload your own wallpaper and share it with the Wallora community.
-            </p>
-
-            <label
-                class="upload-btn"
-                for="imageInput"
-            >
-                + Upload Wallpaper
-            </label>
-
-            <input
-                type="file"
-                id="imageInput"
-                accept="image/*"
-            >
-
-        </div>
-
-    </section>
-
-    <div
-        class="modal"
-        id="aiEditModal"
-    >
-
-        <div class="modal-content">
-
-            <button
-                class="modal-close"
-                onclick="closeAIEditor()"
-            >
-                ×
-            </button>
-
-            <div class="ai-editor-header">
-
-                <h2>
-                    ✨ AI Wallpaper Editor
-                </h2>
-
-                <p>
-                    Modify this wallpaper using a natural-language prompt.
-                    The original wallpaper will remain unchanged.
+                <p class="muted">
+                    Discover, collect and share with the community.
                 </p>
 
             </div>
 
+            <form id="searchForm" class="search-box">
 
-            <div class="ai-editor-layout">
+                <span id="searchIcon"></span>
 
-                <!-- ORIGINAL -->
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search wallpapers..."
+                    maxlength="100"
+                    aria-label="Search wallpapers"
+                >
 
-                <div class="ai-panel">
+                <button class="btn">Search</button>
 
-                    <h3>
-                        Original Wallpaper
-                    </h3>
+            </form>
 
-                    <div class="ai-preview">
+        </div>
 
-                        <img
-                            id="aiOriginalImage"
-                            src=""
-                            alt="Original wallpaper"
-                        >
+        <div class="categories" id="categories"></div>
 
-                    </div>
+        <div class="section-header">
 
-                </div>
+            <div>
 
+                <h2>Discover</h2>
 
-                <!-- RESULT -->
+                <p class="muted small" id="feedCount">
+                    Community wallpapers
+                </p>
 
-                <div class="ai-panel">
+            </div>
 
-                    <h3>
-                        AI Result
-                    </h3>
+            <select id="sortSelect" aria-label="Sort wallpapers">
 
-                    <div class="ai-preview">
+                <option value="latest">Latest</option>
 
-                        <img
-                            id="aiResultImage"
-                            src=""
-                            alt="AI generated result"
-                            style="display:none;"
-                        >
+                <option value="popular">Popular</option>
 
-                        <div
-                            class="ai-placeholder"
-                            id="aiPlaceholder"
-                        >
-                            Your AI-generated wallpaper will appear here.
-                        </div>
+                <option value="downloads">
+                    Most Downloaded
+                </option>
 
-                        <div
-                            class="ai-loading"
-                            id="aiLoading"
-                        >
+            </select>
 
-                            <div class="spinner"></div>
+        </div>
 
-                            <div>
-                                Creating your wallpaper...
-                            </div>
+        <div class="masonry" id="wallpaperGrid"></div>
 
-                        </div>
+        <div class="empty" id="feedEmpty" hidden></div>
 
-                    </div>
+        <div class="center">
+
+            <button class="btn" id="loadMore" hidden>
+                Load more
+            </button>
+
+        </div>
+
+        <section class="sample-section">
+
+            <div class="section-header">
+
+                <div>
+
+                    <h2>Explore Inspiration</h2>
+
+                    <p class="muted small">
+                        Original Wallora sample images · Unsplash
+                    </p>
 
                 </div>
 
             </div>
 
+            <div class="masonry" id="sampleGrid"></div>
 
-            <div class="ai-controls">
+        </section>
 
-                <textarea
-                    id="aiPrompt"
-                    placeholder="Example: Turn this into a cyberpunk night scene with neon lights and rain..."
-                ></textarea>
+    </section>
 
-                <button
-                    id="aiGenerateBtn"
-                    onclick="generateAIEdit()"
-                >
-                    ✨ Generate AI Edit
-                </button>
+    <!-- PROFILE PAGE -->
 
-                <div
-                    class="ai-status"
-                    id="aiStatus"
-                ></div>
+    <section id="profileView" hidden>
 
+        <div class="section-header">
 
-                <div
-                    class="ai-result-actions"
-                    id="aiResultActions"
-                >
+            <button class="btn" id="backHome">
+                ← Discover
+            </button>
 
-                    <button
-                        class="download-ai-btn"
-                        onclick="downloadAIResult()"
-                    >
-                        ↓ Download
+            <span class="muted" id="profileLabel"></span>
+
+        </div>
+
+        <div id="profileHeader" class="profile-header glass">
+
+            <div class="avatar large" id="profileAvatar"></div>
+
+            <div class="profile-info">
+
+                <div class="eyebrow" id="profileType"></div>
+
+                <h1 id="profileName"></h1>
+
+                <p class="muted" id="profileUsername"></p>
+
+                <p id="profileBio"
+                   style="margin-top:8px;overflow-wrap:anywhere">
+                </p>
+
+                <div class="profile-stats" id="profileStats"></div>
+
+            </div>
+
+            <div class="row" id="profileActions"></div>
+
+        </div>
+
+        <div class="profile-tabs" id="profileTabs"></div>
+
+        <div class="masonry" id="profileGrid"></div>
+
+        <div class="empty" id="profileEmpty" hidden></div>
+
+        <div class="center">
+
+            <button class="btn" id="profileMore" hidden>
+                Load more
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- AI STUDIO -->
+
+    <section id="studioView" hidden>
+
+        <div class="eyebrow">Create something original</div>
+
+        <h1>AI Studio</h1>
+
+        <p class="muted" style="margin-top:8px">
+            Create and transform wallpapers with AI.
+        </p>
+
+        <div class="studio-grid">
+
+            <div class="glass panel stack">
+
+                <div class="row">
+
+                    <button class="chip active" id="generateMode">
+                        Generate
                     </button>
 
-                    <button
-                        class="publish-ai-btn"
-                        onclick="publishAIResult()"
-                    >
-                        🚀 Publish to Wallora
+                    <button class="chip" id="editMode">
+                        Edit
                     </button>
+
+                </div>
+
+                <div class="notice" id="aiNotice">
+                    Checking availability...
+                </div>
+
+                <div class="stack" id="aiSourceBox" hidden>
+
+                    <p class="muted small">
+                        Original wallpaper
+                    </p>
+
+                    <img id="aiOriginal"
+                         class="file-preview"
+                         alt="Original wallpaper"
+                         hidden>
+
+                    <p id="aiSourceName" class="muted"></p>
+
+                    <button class="btn" id="chooseWallpaper">
+                        Browse wallpapers
+                    </button>
+
+                </div>
+
+                <form id="aiForm" class="stack">
+
+                    <label class="field">
+
+                        Your prompt
+
+                        <textarea
+                            id="aiPrompt"
+                            maxlength="2000"
+                            placeholder="A futuristic city at night..."
+                            required
+                        ></textarea>
+
+                    </label>
+
+                    <div class="row">
+
+                        <button type="button" class="chip"
+                            data-prompt="Minimal dark AMOLED wallpaper with flowing glass shapes">
+                            Minimal
+                        </button>
+
+                        <button type="button" class="chip"
+                            data-prompt="Futuristic cyberpunk city at night with neon lights and rain">
+                            Cyberpunk
+                        </button>
+
+                        <button type="button" class="chip"
+                            data-prompt="Mountain landscape during golden hour, cinematic photography">
+                            Nature
+                        </button>
+
+                    </div>
+
+                    <button class="btn primary" id="aiRun">
+                        Generate wallpaper
+                    </button>
+
+                </form>
+
+                <p id="aiStatus" class="status"></p>
+
+            </div>
+
+            <div class="glass panel stack">
+
+                <h2>Preview</h2>
+
+                <div class="ai-preview">
+
+                    <p class="muted" id="aiPlaceholder">
+                        Your creation will appear here.
+                    </p>
+
+                    <img id="aiPreview"
+                         alt="AI generated wallpaper"
+                         hidden>
+
+                </div>
+
+                <div class="stack" id="aiActions" hidden>
+
+                    <p class="muted small">
+                        Unpublished results expire after
+                        30 minutes or a server restart.
+                    </p>
+
+                    <div class="row">
+
+                        <button class="btn" id="aiDownload">
+                            Download
+                        </button>
+
+                        <button class="btn primary" id="aiPublish">
+                            Publish
+                        </button>
+
+                        <button class="btn danger" id="aiDiscard">
+                            Discard
+                        </button>
+
+                    </div>
 
                 </div>
 
@@ -1581,1268 +1142,3629 @@
 
         </div>
 
-    </div>
+    </section>
 
     <footer>
-
-        © 2026 Wallora — Wallpaper Management & Sharing Web Application
-        Made by Nishant Bharpaga
-
+        © 2026 Wallora — Wallpapers at a Glance
+        <p>Created by Nishant Bharpaga</p>
     </footer>
 
+</main>
 
-    <!-- TOAST -->
+<!-- MODAL -->
 
-    <div
-        class="toast"
-        id="toast"
-    ></div>
+<dialog id="modal">
 
-    <script>
+    <div class="modal-body">
 
-        let activeCategory = "All";
+        <div class="modal-header">
 
-        let currentAIImage = "";
+            <h2 id="modalTitle"></h2>
 
-        let currentAIResult = "";
+            <button class="btn icon-btn"
+                    id="closeModal"
+                    aria-label="Close">
+                ×
+            </button>
 
-        function showToast(message) {
+        </div>
 
-            const toast = document.getElementById("toast");
+        <div id="modalContent"></div>
 
-            toast.textContent = message;
+    </div>
 
-            toast.classList.add("show");
+</dialog>
 
-            setTimeout(() => {
+<datalist id="categoryList"></datalist>
 
-                toast.classList.remove("show");
+<div id="toast" class="toast" role="status" hidden></div>
 
-            }, 2500);
+<script>
+
+"use strict";
+
+// ==========================================
+// APPLICATION STATE
+// ==========================================
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentView = "home";
+
+let activeCategory = "All";
+let searchTerm = "";
+let activeSort = "latest";
+
+let feedRows = [];
+let feedOffset = 0;
+let feedSequence = 0;
+let feedError = "";
+
+let profileUser = null;
+let profileTarget = null;
+let profileTab = "uploads";
+let profileRows = [];
+let profileOffset = 0;
+let profileSequence = 0;
+
+let aiMode = "generate";
+let aiSource = null;
+let aiResult = null;
+let aiAvailable = false;
+let aiBusy = false;
+
+let selectedWallpaper = null;
+let wallpaperOpenSequence = 0;
+
+const PAGE_SIZE = 30;
+const pending = new Set();
+
+function emptyInteractions() {
+    return {
+        saved: new Set(),
+        pinned: new Set(),
+        liked: new Set()
+    };
+}
+
+let interactions = emptyInteractions();
+
+const baseCategories = [
+    "All",
+    "Nature",
+    "Cars",
+    "Anime",
+    "Minimal",
+    "Space",
+    "Abstract",
+    "Architecture",
+    "AI",
+    "Other"
+];
+
+let categories = [...baseCategories];
+
+// ==========================================
+// SVG ICONS
+// ==========================================
+
+const icons = {
+
+    search:
+        '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+
+    heart:
+        '<path d="M20.8 8.6c0 4.2-8.8 9.9-8.8 9.9s-8.8-5.7-8.8-9.9A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.8 1.9Z"/>',
+
+    bookmark:
+        '<path d="M6 4h12v16l-6-4-6 4Z"/>',
+
+    pin:
+        '<path d="m16 3 5 5-3 2-2 5-2 2-3-3-6 6m6-6-3-3 2-2 5-2Z"/>',
+
+    download:
+        '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+
+    edit:
+        '<path d="m15 5 4 4M4 20l5-1L20 8l-4-4L5 15Z"/>',
+
+    trash:
+        '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/>',
+
+    sun:
+        '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+
+    moon:
+        '<path d="M20 15A8.5 8.5 0 0 1 9 4a8.6 8.6 0 1 0 11 11Z"/>',
+
+    sparkles:
+        '<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/>'
+};
+
+function icon(name) {
+
+    const span = document.createElement("span");
+
+    span.innerHTML =
+        `<svg class="icon" viewBox="0 0 24 24"
+         aria-hidden="true">${icons[name] || ""}</svg>`;
+
+    return span.firstChild;
+}
+
+// ==========================================
+// DOM HELPERS
+// ==========================================
+
+function element(tag, className, text) {
+
+    const node = document.createElement(tag);
+
+    if (className) {
+        node.className = className;
+    }
+
+    if (text !== undefined) {
+        node.textContent = String(text);
+    }
+
+    return node;
+}
+
+function button(label, action, className = "btn", iconName) {
+
+    const b = element("button", className);
+
+    b.type = "button";
+
+    if (iconName) {
+        b.append(icon(iconName));
+    }
+
+    if (label) {
+        b.append(document.createTextNode(label));
+    }
+
+    b.addEventListener("click", action);
+
+    return b;
+}
+
+function iconButton(name, title, action) {
+
+    const b = button("", action, "btn icon-btn", name);
+
+    b.title = title;
+
+    b.setAttribute("aria-label", title);
+
+    return b;
+}
+
+function safeURL(value) {
+
+    if (!value) return "";
+
+    try {
+
+        const url = new URL(value, location.origin);
+
+        if (
+            url.origin === location.origin &&
+            /^\/(uploads\/|api\/ai\/preview\/)/.test(url.pathname)
+        ) {
+            return url.href;
         }
 
-        function openUpload() {
-
-            document
-                .getElementById("imageInput")
-                .click();
-
+        if (
+            url.protocol === "https:" &&
+            ["res.cloudinary.com", "images.unsplash.com"]
+                .includes(url.hostname) &&
+            !url.username &&
+            !url.password &&
+            !url.port
+        ) {
+            return url.href;
         }
 
+    } catch {}
 
-        document
-            .getElementById("imageInput")
-            .addEventListener("change", async function () {
+    return "";
+}
 
-                const file = this.files[0];
+function setImage(img, url) {
 
-                if (!file) {
-                    return;
-                }
+    const safe = safeURL(url);
 
-                const title =
-                    prompt(
-                        "Enter wallpaper title:",
-                        file.name
-                    );
+    if (!safe) {
 
-                if (!title) {
-                    return;
-                }
+        img.hidden = true;
+        img.removeAttribute("src");
 
-                const category =
-                    prompt(
-                        "Enter category:",
-                        "Other"
-                    ) || "Other";
+        return;
+    }
 
+    if (img.getAttribute("src") !== safe) {
+        img.src = safe;
+    }
 
-                const formData = new FormData();
+    img.hidden = false;
+}
 
-                formData.append(
-                    "image",
-                    file
-                );
+function sameId(a, b) {
 
-                formData.append(
-                    "title",
-                    title
-                );
+    return (
+        a !== null &&
+        a !== undefined &&
+        b !== null &&
+        b !== undefined &&
+        String(a) === String(b)
+    );
+}
 
-                formData.append(
-                    "category",
-                    category
-                );
+function isGuest(user = currentUser) {
+    return Boolean(Number(user?.is_guest));
+}
 
+function ownsWallpaper(wallpaper) {
+
+    return Boolean(
+        currentUser &&
+        (
+            currentUser.role === "admin" ||
+            sameId(currentUser.id, wallpaper.user_id)
+        )
+    );
+}
+
+// ==========================================
+// API HELPER
+// ==========================================
+
+async function api(path, method = "GET", body) {
+
+    const options = {
+        method,
+        credentials: "same-origin",
+        headers: {
+            Accept: "application/json"
+        }
+    };
+
+    if (body instanceof FormData) {
+
+        options.body = body;
+
+    } else if (body !== undefined) {
+
+        options.headers["Content-Type"] = "application/json";
+
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch("/api" + path, options);
+
+    let data;
+
+    try {
+
+        data = await response.json();
+
+    } catch {
+
+        throw Object.assign(
+            new Error("Unexpected server response."),
+            { status: response.status }
+        );
+    }
+
+    if (!response.ok) {
+
+        throw Object.assign(
+            new Error(
+                data.error ||
+                data.message ||
+                "Request failed."
+            ),
+            { status: response.status }
+        );
+    }
+
+    return data;
+}
+
+// ==========================================
+// NOTIFICATIONS
+// ==========================================
+
+let toastTimer;
+
+function toast(message, error = false) {
+
+    const node = $("toast");
+
+    node.textContent = message;
+
+    node.classList.toggle("error", error);
+
+    // Keep notifications visible inside open dialogs.
+
+    const parent = $("modal").open
+        ? $("modal")
+        : document.body;
+
+    if (node.parentElement !== parent) {
+        parent.append(node);
+    }
+
+    node.hidden = false;
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        node.hidden = true;
+    }, 3500);
+}
+
+// ==========================================
+// MODALS
+// ==========================================
+
+let modalCleanup = null;
+
+function openModal(title, content, wide = false, cleanup = null) {
+
+    wallpaperOpenSequence++;
+
+    if (modalCleanup) {
+        modalCleanup();
+        modalCleanup = null;
+    }
+
+    modalCleanup = cleanup;
+
+    $("modalTitle").textContent = title;
+
+    $("modalContent").replaceChildren(content);
+
+    $("modal").classList.toggle("wide", wide);
+
+    if (!$("modal").open) {
+        $("modal").showModal();
+    }
+}
+
+function closeModal() {
+
+    wallpaperOpenSequence++;
+
+    selectedWallpaper = null;
+
+    if (modalCleanup) {
+        modalCleanup();
+        modalCleanup = null;
+    }
+
+    if ($("modal").open) {
+        $("modal").close();
+    }
+}
+
+$("closeModal").onclick = closeModal;
+
+$("modal").addEventListener("cancel", event => {
+
+    event.preventDefault();
+
+    closeModal();
+});
+
+$("modal").addEventListener("close", () => {
+
+    if (!$("modal").open) {
+
+        document.body.append($("toast"));
+
+        $("toast").hidden = true;
+    }
+});
+
+function field(label, name, type = "text", value = "") {
+
+    const wrapper = element("label", "field", label);
+
+    const input = type === "textarea"
+        ? element("textarea")
+        : element("input");
+
+    if (type !== "textarea") {
+        input.type = type;
+    }
+
+    input.name = name;
+
+    if (type !== "file") {
+        input.value = value;
+    }
+
+    wrapper.append(input);
+
+    return { wrapper, input };
+}
+
+function categoryField(value = "") {
+
+    const category = field(
+        "Category",
+        "category",
+        "text",
+        value
+    );
+
+    category.input.required = true;
+
+    category.input.maxLength = 100;
+
+    category.input.placeholder = "Select or enter a category";
+
+    category.input.setAttribute("list", "categoryList");
+
+    return category;
+}
+
+function createForm(submitLabel, handler) {
+
+    const form = element("form", "stack");
+
+    const submit = element("button", "btn primary", submitLabel);
+
+    submit.type = "submit";
+
+    const status = element("p", "status");
+
+    form.onsubmit = async event => {
+
+        event.preventDefault();
+
+        if (submit.disabled) return;
+
+        submit.disabled = true;
+
+        status.classList.remove("error");
+
+        status.textContent = "Working...";
+
+        try {
+
+            await handler(new FormData(form));
+
+            status.textContent = "";
+
+        } catch (error) {
+
+            status.textContent = error.message;
+
+            status.classList.add("error");
+
+        } finally {
+
+            submit.disabled = false;
+        }
+    };
+
+    return {
+        form,
+        submit,
+        status,
+
+        finish() {
+            form.append(submit, status);
+        }
+    };
+}
+
+// ==========================================
+// THEME
+// ==========================================
+
+function setTheme(theme) {
+
+    document.documentElement.dataset.theme = theme;
+
+    $("themeButton").replaceChildren(
+        icon(theme === "dark" ? "sun" : "moon")
+    );
+
+    try {
+
+        localStorage.setItem("wallora-theme", theme);
+
+    } catch {}
+}
+
+try {
+
+    setTheme(
+        localStorage.getItem("wallora-theme") === "light"
+            ? "light"
+            : "dark"
+    );
+
+} catch {
+
+    setTheme("dark");
+}
+
+$("themeButton").onclick = () => {
+
+    setTheme(
+        document.documentElement.dataset.theme === "dark"
+            ? "light"
+            : "dark"
+    );
+};
+
+$("searchIcon").append(icon("search"));
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+function showView(view) {
+
+    wallpaperOpenSequence++;
+
+    currentView = view;
+
+    for (const name of ["home", "profile", "studio"]) {
+
+        $(name + "View").hidden = name !== view;
+    }
+
+    document.querySelectorAll("[data-view]").forEach(node => {
+
+        node.classList.toggle(
+            "active",
+            node.dataset.view === view
+        );
+    });
+
+    window.scrollTo(0, 0);
+}
+
+function showHome() {
+
+    closeModal();
+
+    showView("home");
+
+    syncSocialButtons();
+}
+
+$("logo").onclick = showHome;
+
+$("backHome").onclick = showHome;
+
+document.querySelectorAll("[data-view]").forEach(node => {
+
+    node.onclick = () => {
+
+        const view = node.dataset.view;
+
+        if (view === "home") {
+            showHome();
+        }
+
+        if (view === "profile" && requireUser()) {
+            openProfile(currentUser.username);
+        }
+
+        if (view === "studio") {
+            openAIStudio();
+        }
+    };
+});
+
+// ==========================================
+// AUTHENTICATION
+// ==========================================
+
+function requireUser(registered = false) {
+
+    if (!currentUser) {
+
+        showAuth("login");
+
+        return false;
+    }
+
+    if (registered && isGuest()) {
+
+        showAuth("upgrade");
+
+        return false;
+    }
+
+    return true;
+}
+
+async function loadSession() {
+
+    try {
+
+        currentUser = await api("/auth/me");
+
+    } catch (error) {
+
+        currentUser = null;
+
+        if (error.status !== 401) {
+            toast(error.message, true);
+        }
+    }
+
+    await loadInteractions();
+
+    renderAccount();
+}
+
+async function loadInteractions() {
+
+    interactions = emptyInteractions();
+
+    if (!currentUser) return;
+
+    try {
+
+        const data = await api("/social/me");
+
+        for (const key of Object.keys(interactions)) {
+
+            interactions[key] = new Set(
+                (data[key] || []).map(String)
+            );
+        }
+
+    } catch (error) {
+
+        toast(error.message, true);
+    }
+}
+
+function renderAvatar(node, user) {
+
+    node.replaceChildren();
+
+    const initial = (
+        user?.display_name ||
+        user?.username ||
+        "?"
+    )[0].toUpperCase();
+
+    const url = safeURL(user?.avatar_url);
+
+    if (url) {
+
+        const img = element("img");
+
+        img.src = url;
+
+        img.alt = "";
+
+        img.onerror = () => {
+            node.textContent = initial;
+        };
+
+        node.append(img);
+
+    } else {
+
+        node.textContent = initial;
+    }
+}
+
+function renderAccount() {
+
+    const node = $("accountButton");
+
+    node.replaceChildren();
+
+    if (!currentUser) {
+
+        node.textContent = "Sign in";
+
+        return;
+    }
+
+    const avatar = element("span", "avatar");
+
+    avatar.style.width = "27px";
+    avatar.style.height = "27px";
+
+    renderAvatar(avatar, currentUser);
+
+    node.append(
+        avatar,
+        element(
+            "span",
+            "account-name",
+            currentUser.username
+        )
+    );
+}
+
+async function afterAuth() {
+
+    closeModal();
+
+    aiResult = null;
+    aiAvailable = false;
+
+    await loadSession();
+
+    renderFeed();
+
+    renderAIResult();
+
+    if (currentView === "profile" && currentUser) {
+
+        await openProfile(currentUser.username);
+
+    } else if (currentView === "studio") {
+
+        await checkAIStatus();
+    }
+
+    toast(
+        "Welcome, " +
+        (currentUser?.username || "to Wallora")
+    );
+}
+
+// ==========================================
+// LOGIN WITH USERNAME OR EMAIL
+// ==========================================
+
+function showAuth(mode = "login") {
+
+    selectedWallpaper = null;
+
+    const root = element("div", "stack");
+
+    if (mode !== "upgrade") {
+
+        const tabs = element("div", "row");
+
+        tabs.append(
+
+            button(
+                "Sign in",
+                () => showAuth("login"),
+                "chip" + (mode === "login" ? " active" : "")
+            ),
+
+            button(
+                "Create account",
+                () => showAuth("register"),
+                "chip" + (mode === "register" ? " active" : "")
+            )
+        );
+
+        root.append(tabs);
+    }
+
+    const label = mode === "login"
+        ? "Sign in"
+        : mode === "upgrade"
+            ? "Upgrade account"
+            : "Create account";
+
+    const f = createForm(label, async data => {
+
+        await api(
+            "/auth/" + mode,
+            "POST",
+            Object.fromEntries(data)
+        );
+
+        await afterAuth();
+    });
+
+    if (mode !== "login") {
+
+        const username = field("Username", "username");
+
+        username.input.required = true;
+
+        username.input.minLength = 3;
+
+        username.input.maxLength = 30;
+
+        username.input.pattern = "[a-zA-Z0-9_]{3,30}";
+
+        username.input.autocomplete = "username";
+
+        f.form.append(username.wrapper);
+    }
+
+    // Login accepts username or email.
+    // Registration still requires email.
+
+    const email = mode === "login"
+
+        ? field("Username or email", "identifier", "text")
+
+        : field("Email address", "email", "email");
+
+    email.input.required = true;
+
+    email.input.maxLength = 255;
+
+    email.input.placeholder = mode === "login"
+        ? "Enter username or email"
+        : "Enter your email address";
+
+    email.input.autocomplete = mode === "login"
+        ? "username"
+        : "email";
+
+    email.input.autocapitalize = "none";
+
+    email.input.spellcheck = false;
+
+    const password = field(
+        "Password",
+        "password",
+        "password"
+    );
+
+    password.input.required = true;
+
+    password.input.placeholder = "Enter your password";
+
+    password.input.autocomplete =
+        mode === "login"
+            ? "current-password"
+            : "new-password";
+
+    if (mode !== "login") {
+        password.input.minLength = 8;
+    }
+
+    f.form.append(
+        email.wrapper,
+        password.wrapper
+    );
+
+    f.finish();
+
+    root.append(f.form);
+
+    if (mode !== "upgrade") {
+
+        root.append(element("div", "divider"));
+
+        const guest = button(
+
+            "Continue as Guest",
+
+            async () => {
+
+                guest.disabled = true;
 
                 try {
 
-                    const response =
-                        await fetch(
-                            "/api/upload",
-                            {
-                                method: "POST",
-                                body: formData
-                            }
-                        );
+                    await api("/auth/guest", "POST");
 
-
-                    const data =
-                        await response.json();
-
-
-                    if (!response.ok) {
-
-                        throw new Error(
-                            data.error ||
-                            "Upload failed"
-                        );
-
-                    }
-
-
-                    addWallpaperCard(
-                        data.image_url,
-                        title,
-                        category,
-                        true
-                    );
-
-
-                    showToast(
-                        "Wallpaper uploaded successfully!"
-                    );
-
+                    await afterAuth();
 
                 } catch (error) {
 
-                    console.error(error);
+                    toast(error.message, true);
 
-                    showToast(
-                        "Failed to upload wallpaper."
-                    );
+                } finally {
 
+                    guest.disabled = false;
                 }
-
-
-                this.value = "";
-
-            });
-
-        function addWallpaperCard(
-            imageURL,
-            title,
-            category,
-            prepend = true
-        ) {
-
-            const grid =
-                document.getElementById(
-                    "wallpaperGrid"
-                );
-
-
-            const card =
-                document.createElement("div");
-
-
-            card.className =
-                "wallpaper-card";
-
-
-            card.dataset.category =
-                category || "Other";
-
-
-            card.dataset.title =
-                title || "Wallpaper";
-
-
-            card.dataset.image =
-                imageURL;
-
-
-            card.onclick =
-                function(event) {
-
-                    openAIEditor(
-                        event,
-                        card
-                    );
-
-                };
-
-
-            card.innerHTML = `
-
-                <img
-                    src="${escapeHTML(imageURL)}"
-                    alt="${escapeHTML(title || "Wallpaper")}"
-                >
-
-                <div class="card-overlay">
-
-                    <div class="card-info">
-
-                        <div class="card-title">
-                            ${escapeHTML(title || "Wallpaper")}
-                        </div>
-
-                        <div class="card-actions">
-
-                            <button
-                                class="card-action"
-                                onclick="likeWallpaper(event, this)"
-                            >
-                                ♡
-                            </button>
-
-                            <button
-                                class="card-action"
-                                onclick="downloadWallpaper(event, this, '${escapeJS(imageURL)}')"
-                            >
-                                ↓
-                            </button>
-
-                            <button
-                                class="card-action ai-card-action"
-                                onclick="openAIEditor(event, this.parentElement.parentElement.parentElement)"
-                            >
-                                ✨ AI
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-            `;
-
-
-            if (prepend) {
-
-                grid.prepend(card);
-
-            } else {
-
-                grid.appendChild(card);
-
-            }
-
-        }
-
-        async function loadUploadedWallpapers() {
-
-            try {
-
-                const response =
-                    await fetch(
-                        "/api/wallpapers"
-                    );
-
-
-                if (!response.ok) {
-                    return;
-                }
-
-
-                const wallpapers =
-                    await response.json();
-
-
-                wallpapers.forEach(
-                    wallpaper => {
-
-                        addWallpaperCard(
-                            wallpaper.image_url,
-                            wallpaper.title,
-                            wallpaper.category,
-                            true
-                        );
-
-                    }
-                );
-
-
-                searchWallpapers();
-
-
-            } catch (error) {
-
-                console.error(
-                    "Could not load wallpapers:",
-                    error
-                );
-
-            }
-
-        }
-
-        function likeWallpaper(
-            event,
-            button
-        ) {
-
-            event.stopPropagation();
-
-
-            if (
-                button.textContent.trim() === "♡"
-            ) {
-
-                button.textContent = "♥";
-
-            } else {
-
-                button.textContent = "♡";
-
-            }
-
-        }
-
-        async function downloadWallpaper(
-            event,
-            button,
-            imageURL
-        ) {
-
-            event.stopPropagation();
-
-
-            try {
-
-                const response =
-                    await fetch(imageURL);
-
-
-                const blob =
-                    await response.blob();
-
-
-                const blobURL =
-                    URL.createObjectURL(blob);
-
-
-                const link =
-                    document.createElement("a");
-
-
-                link.href =
-                    blobURL;
-
-
-                link.download =
-                    "wallora-wallpaper.jpg";
-
-
-                document.body.appendChild(
-                    link
-                );
-
-
-                link.click();
-
-
-                link.remove();
-
-
-                URL.revokeObjectURL(
-                    blobURL
-                );
-
-
-                showToast(
-                    "Wallpaper downloaded!"
-                );
-
-
-            } catch (error) {
-
-                window.open(
-                    imageURL,
-                    "_blank"
-                );
-
-            }
-
-        }
-
-        function openAIEditor(
-            event,
-            card
-        ) {
-
-            if (event) {
-
-                event.stopPropagation();
-
-            }
-
-
-            if (!card) {
-                return;
-            }
-
-
-            const image =
-                card.dataset.image ||
-                card.querySelector("img")?.src;
-
-
-            if (!image) {
-                return;
-            }
-
-
-            currentAIImage =
-                image;
-
-
-            currentAIResult =
-                "";
-
-
-            document.getElementById(
-                "aiOriginalImage"
-            ).src = image;
-
-
-            document.getElementById(
-                "aiResultImage"
-            ).src = "";
-
-
-            document.getElementById(
-                "aiResultImage"
-            ).style.display =
-                "none";
-
-
-            document.getElementById(
-                "aiPlaceholder"
-            ).style.display =
-                "block";
-
-
-            document.getElementById(
-                "aiResultActions"
-            ).classList.remove(
-                "show"
-            );
-
-
-            document.getElementById(
-                "aiPrompt"
-            ).value = "";
-
-
-            document.getElementById(
-                "aiStatus"
-            ).textContent = "";
-
-
-            document.getElementById(
-                "aiEditModal"
-            ).classList.add(
-                "show"
-            );
-
-        }
-
-
-        function closeAIEditor() {
-
-            document
-                .getElementById(
-                    "aiEditModal"
-                )
-                .classList.remove(
-                    "show"
-                );
-
-        }
-
-        async function generateAIEdit() {
-
-            const prompt =
-                document
-                    .getElementById(
-                        "aiPrompt"
-                    )
-                    .value
-                    .trim();
-
-
-            if (!prompt) {
-
-                showToast(
-                    "Please enter an AI editing prompt."
-                );
-
-                return;
-
-            }
-
-
-            const loading =
-                document.getElementById(
-                    "aiLoading"
-                );
-
-
-            const button =
-                document.getElementById(
-                    "aiGenerateBtn"
-                );
-
-
-            const status =
-                document.getElementById(
-                    "aiStatus"
-                );
-
-
-            loading.classList.add(
-                "show"
-            );
-
-
-            button.disabled =
-                true;
-
-
-            button.textContent =
-                "Creating...";
-
-
-            status.textContent =
-                "AI is editing your wallpaper...";
-
-
-            try {
-
-                const response =
-                    await fetch(
-                        "/api/ai-edit",
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type":
-                                    "application/json"
-                            },
-
-                            body: JSON.stringify({
-                                image_url:
-                                    currentAIImage,
-
-                                prompt:
-                                    prompt
-                            })
-                        }
-                    );
-
-
-                const data =
-                    await response.json();
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        data.error ||
-                        "AI editing failed"
-                    );
-
-                }
-
-
-                currentAIResult =
-                    data.image_url;
-
-
-                const resultImage =
-                    document.getElementById(
-                        "aiResultImage"
-                    );
-
-
-                resultImage.src =
-                    currentAIResult;
-
-
-                resultImage.style.display =
-                    "block";
-
-
-                document.getElementById(
-                    "aiPlaceholder"
-                ).style.display =
-                    "none";
-
-
-                document.getElementById(
-                    "aiResultActions"
-                ).classList.add(
-                    "show"
-                );
-
-
-                status.textContent =
-                    "AI edit completed successfully.";
-
-
-                showToast(
-                    "AI wallpaper created!"
-                );
-
-
-            } catch (error) {
-
-                console.error(error);
-
-                status.textContent =
-                    error.message ||
-                    "Something went wrong.";
-
-                showToast(
-                    "AI editing failed."
-                );
-
-            } finally {
-
-                loading.classList.remove(
-                    "show"
-                );
-
-
-                button.disabled =
-                    false;
-
-
-                button.textContent =
-                    "✨ Generate AI Edit";
-
-            }
-
-        }
-
-        function useAIPrompt(text) {
-
-            document.getElementById(
-                "mainAIPrompt"
-            ).value = text;
-
-            document.getElementById(
-                "ai-wallpaper"
-            ).scrollIntoView({
-                behavior: "smooth"
-            });
-
-        }
-
-        async function generateMainAIWallpaper() {
-
-            const prompt =
-                document
-                    .getElementById(
-                        "mainAIPrompt"
-                    )
-                    .value
-                    .trim();
-
-
-            if (!prompt) {
-
-                showToast(
-                    "Please describe your wallpaper first."
-                );
-
-                return;
-
-            }
-
-
-            const button =
-                document.getElementById(
-                    "mainAIGenerateBtn"
-                );
-
-
-            button.disabled =
-                true;
-
-
-            button.textContent =
-                "Creating wallpaper...";
-
-
-            try {
-
-                const response =
-                    await fetch(
-                        "/api/ai-generate",
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type":
-                                    "application/json"
-                            },
-
-                            body: JSON.stringify({
-                                prompt:
-                                    prompt
-                            })
-                        }
-                    );
-
-
-                const data =
-                    await response.json();
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        data.error ||
-                        "AI generation failed"
-                    );
-
-                }
-
-
-                currentAIImage = "";
-
-                currentAIResult =
-                    data.image_url;
-
-
-                document.getElementById(
-                    "aiOriginalImage"
-                ).src =
-                    "";
-
-
-                document.getElementById(
-                    "aiPlaceholder"
-                ).textContent =
-                    "AI generated wallpaper";
-
-
-                document.getElementById(
-                    "aiPlaceholder"
-                ).style.display =
-                    "none";
-
-
-                const resultImage =
-                    document.getElementById(
-                        "aiResultImage"
-                    );
-
-
-                resultImage.src =
-                    currentAIResult;
-
-
-                resultImage.style.display =
-                    "block";
-
-
-                document.getElementById(
-                    "aiResultActions"
-                ).classList.add(
-                    "show"
-                );
-
-
-                document.getElementById(
-                    "aiPrompt"
-                ).value =
-                    prompt;
-
-
-                document.getElementById(
-                    "aiStatus"
-                ).textContent =
-                    "New AI wallpaper generated.";
-
-
-                document.getElementById(
-                    "aiEditModal"
-                ).classList.add(
-                    "show"
-                );
-
-
-                showToast(
-                    "AI wallpaper generated!"
-                );
-
-
-            } catch (error) {
-
-                console.error(error);
-
-                showToast(
-                    error.message ||
-                    "AI generation failed."
-                );
-
-            } finally {
-
-                button.disabled =
-                    false;
-
-
-                button.textContent =
-                    "✨ Generate Wallpaper";
-
-            }
-
-        }
-
-        async function downloadAIResult() {
-
-            if (!currentAIResult) {
-
-                showToast(
-                    "No AI result available."
-                );
-
-                return;
-
-            }
-
-            try {
-
-                const response =
-                    await fetch(
-                        currentAIResult
-                    );
-
-
-                const blob =
-                    await response.blob();
-
-
-                const url =
-                    URL.createObjectURL(
-                        blob
-                    );
-
-
-                const link =
-                    document.createElement("a");
-
-
-                link.href =
-                    url;
-
-
-                link.download =
-                    "wallora-ai-wallpaper.png";
-
-
-                document.body.appendChild(
-                    link
-                );
-
-
-                link.click();
-
-
-                link.remove();
-
-
-                URL.revokeObjectURL(
-                    url
-                );
-
-
-                showToast(
-                    "AI wallpaper downloaded!"
-                );
-
-
-            } catch (error) {
-
-                window.open(
-                    currentAIResult,
-                    "_blank"
-                );
-
-            }
-
-        }
-
-        async function publishAIResult() {
-
-            if (!currentAIResult) {
-
-                showToast(
-                    "No AI result available."
-                );
-
-                return;
-
-            }
-
-
-            const title =
-                prompt(
-                    "Enter wallpaper title:",
-                    "AI Wallpaper"
-                );
-
-
-            if (!title) {
-                return;
-            }
-
-
-            const category =
-                prompt(
-                    "Enter category:",
-                    "AI"
-                ) || "AI";
-
-
-            try {
-
-                const response =
-                    await fetch(
-                        "/api/publish-ai",
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type":
-                                    "application/json"
-                            },
-
-                            body: JSON.stringify({
-
-                                image_url:
-                                    currentAIResult,
-
-                                title:
-                                    title,
-
-                                category:
-                                    category
-
-                            })
-                        }
-                    );
-
-
-                const data =
-                    await response.json();
-
-
-                if (!response.ok) {
-
-                    throw new Error(
-                        data.error ||
-                        "Publishing failed"
-                    );
-
-                }
-
-
-                addWallpaperCard(
-                    data.image_url,
-                    title,
-                    category,
-                    true
-                );
-
-
-                showToast(
-                    "AI wallpaper published to Wallora!"
-                );
-
-
-                closeAIEditor();
-
-
-                document.getElementById(
-                    "wallpapers"
-                ).scrollIntoView({
-                    behavior: "smooth"
-                });
-
-
-            } catch (error) {
-
-                console.error(error);
-
-                showToast(
-                    error.message ||
-                    "Failed to publish AI wallpaper."
-                );
-
-            }
-
-        }
-
-        function filterCategory(
-            category,
-            button
-        ) {
-
-            activeCategory =
-                category.trim();
-
-
-            document
-                .querySelectorAll(
-                    ".category-btn"
-                )
-                .forEach(btn => {
-
-                    btn.classList.remove(
-                        "active"
-                    );
-
-                });
-
-
-            button.classList.add(
-                "active"
-            );
-
-
-            document.getElementById(
-                "searchInput"
-            ).value = "";
-
-
-            const cards =
-                document.querySelectorAll(
-                    ".wallpaper-card"
-                );
-
-
-            cards.forEach(card => {
-
-                const cardCategory =
-                    (
-                        card.dataset.category ||
-                        ""
-                    )
-                    .trim()
-                    .toLowerCase();
-
-
-                if (
-                    activeCategory === "All" ||
-                    cardCategory ===
-                    activeCategory.toLowerCase()
-                ) {
-
-                    card.style.display =
-                        "inline-block";
-
-                } else {
-
-                    card.style.display =
-                        "none";
-
-                }
-
-            });
-
-        }
-
-        function searchWallpapers() {
-
-            const search =
-                document
-                    .getElementById(
-                        "searchInput"
-                    )
-                    .value
-                    .trim()
-                    .toLowerCase();
-
-
-            const cards =
-                document.querySelectorAll(
-                    ".wallpaper-card"
-                );
-
-
-            cards.forEach(card => {
-
-                const title =
-                    (
-                        card.dataset.title ||
-                        ""
-                    )
-                    .toLowerCase();
-
-
-                const category =
-                    (
-                        card.dataset.category ||
-                        ""
-                    )
-                    .toLowerCase();
-
-
-                const categoryMatch =
-                    activeCategory === "All" ||
-                    category ===
-                    activeCategory.toLowerCase();
-
-
-                const searchMatch =
-                    !search ||
-                    title.includes(search) ||
-                    category.includes(search);
-
-
-                if (
-                    categoryMatch &&
-                    searchMatch
-                ) {
-
-                    card.style.display =
-                        "inline-block";
-
-                } else {
-
-                    card.style.display =
-                        "none";
-
-                }
-
-            });
-
-        }
-
-        function escapeHTML(value) {
-
-            return String(value)
-                .replace(
-                    /&/g,
-                    "&amp;"
-                )
-                .replace(
-                    /</g,
-                    "&lt;"
-                )
-                .replace(
-                    />/g,
-                    "&gt;"
-                )
-                .replace(
-                    /"/g,
-                    "&quot;"
-                )
-                .replace(
-                    /'/g,
-                    "&#039;"
-                );
-
-        }
-
-
-        function escapeJS(value) {
-
-            return String(value)
-                .replace(
-                    /\\/g,
-                    "\\\\"
-                )
-                .replace(
-                    /'/g,
-                    "\\'"
-                )
-                .replace(
-                    /\n/g,
-                    "\\n"
-                )
-                .replace(
-                    /\r/g,
-                    "\\r"
-                );
-
-        }
-
-        document
-            .getElementById(
-                "aiEditModal"
-            )
-            .addEventListener(
-                "click",
-                function(event) {
-
-                    if (
-                        event.target ===
-                        this
-                    ) {
-
-                        closeAIEditor();
-
-                    }
-
-                }
-            );
-
-        document.addEventListener(
-            "keydown",
-            function(event) {
-
-                if (
-                    event.key === "Escape"
-                ) {
-
-                    closeAIEditor();
-
-                }
-
             }
         );
 
-        document
-            .querySelectorAll(
-                ".nav-links a"
+        root.append(
+
+            guest,
+
+            element(
+                "p",
+                "muted small",
+                "Your guest profile and collections are retained " +
+                "on this browser. Clearing cookies or signing out " +
+                "may cause loss of access unless you upgrade."
             )
-            .forEach(link => {
+        );
+    }
 
-                link.addEventListener(
-                    "click",
-                    function() {
+    openModal(
+        mode === "upgrade"
+            ? "Keep your guest account"
+            : "Welcome to Wallora",
+        root
+    );
+}
 
-                        document
-                            .querySelectorAll(
-                                ".nav-links a"
-                            )
-                            .forEach(item => {
+// ==========================================
+// ACCOUNT MENU
+// ==========================================
 
-                                item.classList.remove(
-                                    "active"
-                                );
+$("accountButton").onclick = () => {
 
-                            });
+    if (!currentUser) {
 
+        showAuth();
 
-                        this.classList.add(
-                            "active"
-                        );
+        return;
+    }
 
-                    }
+    selectedWallpaper = null;
+
+    const root = element("div", "stack");
+
+    const row = element("div", "row");
+
+    const avatar = element("div", "avatar");
+
+    renderAvatar(avatar, currentUser);
+
+    const info = element("div");
+
+    info.append(
+
+        element("strong", "", currentUser.username),
+
+        element(
+            "p",
+            "muted small",
+            isGuest()
+                ? "Guest account"
+                : "Registered account"
+        )
+    );
+
+    row.append(avatar, info);
+
+    root.append(
+
+        row,
+
+        button("View my profile", () => {
+
+            closeModal();
+
+            openProfile(currentUser.username);
+        })
+    );
+
+    if (isGuest()) {
+
+        root.append(
+
+            button(
+                "Upgrade account",
+                () => showAuth("upgrade"),
+                "btn primary"
+            ),
+
+            element(
+                "p",
+                "muted small",
+                "Upgrade to protect access across devices."
+            )
+        );
+    }
+
+    root.append(
+        button("Sign out", logout, "btn danger")
+    );
+
+    openModal("Your account", root);
+};
+
+async function logout() {
+
+    if (
+        isGuest() &&
+        !confirm(
+            "Signing out may permanently lose access " +
+            "to your guest account. Continue?"
+        )
+    ) {
+        return;
+    }
+
+    try {
+
+        await api("/auth/logout", "POST");
+
+        currentUser = null;
+
+        interactions = emptyInteractions();
+
+        aiResult = null;
+        aiSource = null;
+        aiAvailable = false;
+
+        profileUser = null;
+        profileRows = [];
+
+        $("profileGrid").replaceChildren();
+
+        renderAccount();
+
+        renderAIResult();
+
+        renderFeed();
+
+        showHome();
+
+        toast("Signed out.");
+
+    } catch (error) {
+
+        toast(error.message, true);
+    }
+}
+
+// ==========================================
+// CATEGORIES
+// ==========================================
+
+function renderCategories() {
+
+    $("categories").replaceChildren();
+
+    $("categoryList").replaceChildren();
+
+    for (const category of categories) {
+
+        const b = button(
+
+            category,
+
+            () => {
+
+                activeCategory = category;
+
+                renderCategories();
+
+                loadWallpapers();
+
+                renderSamples();
+            },
+
+            "chip" +
+            (activeCategory === category ? " active" : "")
+        );
+
+        $("categories").append(b);
+
+        if (category !== "All") {
+
+            const option = element("option");
+
+            option.value = category;
+
+            $("categoryList").append(option);
+        }
+    }
+}
+
+async function loadCategories() {
+
+    try {
+
+        const data = await api("/wallpapers/categories");
+
+        categories = [...new Set([
+
+            ...baseCategories,
+
+            ...data.map(row => row.category).filter(Boolean)
+
+        ])];
+
+    } catch {}
+
+    renderCategories();
+}
+
+// ==========================================
+// DISCOVER FEED
+// ==========================================
+
+async function loadWallpapers(append = false) {
+
+    const sequence = ++feedSequence;
+
+    if (!append) {
+
+        feedRows = [];
+        feedOffset = 0;
+        feedError = "";
+
+        $("feedEmpty").hidden = false;
+
+        $("feedEmpty").textContent = "Loading wallpapers...";
+    }
+
+    $("loadMore").disabled = true;
+
+    try {
+
+        const query = new URLSearchParams({
+            search: searchTerm,
+            category: activeCategory,
+            sort: activeSort,
+            limit: PAGE_SIZE,
+            offset: feedOffset
+        });
+
+        const rows = await api("/wallpapers?" + query);
+
+        if (sequence !== feedSequence) return;
+
+        const newRows = rows.filter(row =>
+            !feedRows.some(old => sameId(old.id, row.id))
+        );
+
+        feedRows = append
+            ? [...feedRows, ...newRows]
+            : rows;
+
+        feedOffset += rows.length;
+
+        $("loadMore").hidden = rows.length < PAGE_SIZE;
+
+        if (append) {
+
+            renderWallpapers(
+                $("wallpaperGrid"),
+                newRows,
+                true
+            );
+
+            updateFeedStatus();
+
+        } else {
+
+            renderFeed();
+        }
+
+    } catch (error) {
+
+        if (sequence !== feedSequence) return;
+
+        feedError = error.message;
+
+        renderFeed();
+
+        $("loadMore").hidden = true;
+
+    } finally {
+
+        if (sequence === feedSequence) {
+
+            $("loadMore").disabled = false;
+        }
+    }
+}
+
+function updateFeedStatus() {
+
+    $("feedCount").textContent =
+        `${feedRows.length} community wallpapers shown`;
+
+    $("feedEmpty").hidden =
+        feedRows.length > 0 && !feedError;
+
+    $("feedEmpty").textContent =
+        feedError ||
+        "No community wallpapers found. Upload one or try another category.";
+}
+
+function renderFeed() {
+
+    renderWallpapers(
+        $("wallpaperGrid"),
+        feedRows
+    );
+
+    updateFeedStatus();
+}
+
+$("searchForm").onsubmit = event => {
+
+    event.preventDefault();
+
+    searchTerm = $("searchInput").value.trim();
+
+    loadWallpapers();
+
+    renderSamples();
+};
+
+$("searchInput").addEventListener("search", () => {
+
+    searchTerm = $("searchInput").value.trim();
+
+    loadWallpapers();
+
+    renderSamples();
+});
+
+$("sortSelect").onchange = () => {
+
+    activeSort = $("sortSelect").value;
+
+    loadWallpapers();
+};
+
+$("loadMore").onclick = () => loadWallpapers(true);
+
+// ==========================================
+// SAMPLE WALLPAPERS
+// ==========================================
+
+const samples = [
+
+    ["Mountain Landscape", "Nature",
+        "1500534623283-312aade485b7"],
+
+    ["Sports Car", "Cars",
+        "1503376780353-7e6692767b70"],
+
+    ["Galaxy", "Space",
+        "1462331940025-496dfbfc7564"],
+
+    ["Modern Architecture", "Architecture",
+        "1487958449943-2429e8be8625"],
+
+    ["Forest", "Nature",
+        "1448375240586-882707db888b"],
+
+    ["Minimal Desk", "Minimal",
+        "1497215842964-222b430dc094"]
+
+].map(([title, category, id]) => ({
+
+    title,
+
+    category,
+
+    image_url:
+        `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=90`,
+
+    sample: true
+}));
+
+function renderSamples() {
+
+    const filtered = samples.filter(wallpaper => {
+
+        const matchesCategory =
+            activeCategory === "All" ||
+            wallpaper.category === activeCategory;
+
+        const matchesSearch =
+            (wallpaper.title + " " + wallpaper.category)
+                .toLowerCase()
+                .includes(searchTerm.toLowerCase());
+
+        return matchesCategory && matchesSearch;
+    });
+
+    renderWallpapers($("sampleGrid"), filtered);
+
+    if (!filtered.length) {
+
+        $("sampleGrid").append(
+
+            element(
+                "p",
+                "muted",
+                "No matching inspiration images."
+            )
+        );
+    }
+}
+
+// ==========================================
+// WALLPAPER CARDS
+// ==========================================
+
+function creatorButton(wallpaper) {
+
+    if (wallpaper.creator_username) {
+
+        return button(
+
+            "@" + wallpaper.creator_username,
+
+            () => {
+
+                closeModal();
+
+                openProfile(wallpaper.creator_username);
+            },
+
+            "creator"
+        );
+    }
+
+    return element(
+
+        "span",
+
+        "muted small",
+
+        wallpaper.sample
+            ? "Unsplash · Sample"
+            : "Wallora archive"
+    );
+}
+
+function renderWallpapers(target, wallpapers, append = false) {
+
+    const fragment = document.createDocumentFragment();
+
+    for (const wallpaper of wallpapers) {
+
+        const card = element("article", "wallpaper-card");
+
+        if (!wallpaper.sample) {
+
+            card.dataset.cardId = String(wallpaper.id);
+        }
+
+        const picture = button(
+
+            "",
+
+            () => openWallpaper(wallpaper),
+
+            "wallpaper-image"
+        );
+
+        const image = element("img");
+
+        image.alt = wallpaper.title || "Wallpaper";
+
+        image.loading = "lazy";
+
+        image.decoding = "async";
+
+        setImage(image, wallpaper.image_url);
+
+        image.onerror = () => {
+
+            image.hidden = true;
+
+            if (!picture.querySelector(".empty")) {
+
+                picture.append(
+
+                    element(
+                        "div",
+                        "empty",
+                        "Image unavailable"
+                    )
+                );
+            }
+        };
+
+        picture.append(image);
+
+        if (!safeURL(wallpaper.image_url)) {
+
+            picture.append(
+                element("div", "empty", "Image unavailable")
+            );
+        }
+
+        if (Number(wallpaper.is_ai_generated)) {
+
+            picture.append(
+                element("span", "ai-tag", "AI")
+            );
+        }
+
+        const info = element("div", "card-info");
+
+        info.append(
+
+            element(
+                "div",
+                "card-title",
+                wallpaper.title || "Wallpaper"
+            )
+        );
+
+        const meta = element("div", "row");
+
+        meta.append(
+
+            creatorButton(wallpaper),
+
+            element("span", "spacer"),
+
+            element(
+                "span",
+                "muted small",
+                wallpaper.category || "Other"
+            )
+        );
+
+        info.append(meta);
+
+        const actions = element("div", "card-actions");
+
+        if (!wallpaper.sample) {
+
+            actions.append(
+
+                socialButton(
+                    wallpaper, "like", "liked", "heart", "Like"
+                ),
+
+                socialButton(
+                    wallpaper, "save", "saved", "bookmark", "Save"
+                ),
+
+                socialButton(
+                    wallpaper, "pin", "pinned", "pin", "Pin to profile"
+                )
+            );
+        }
+
+        actions.append(
+
+            iconButton(
+                "download",
+                "Download",
+                () => downloadWallpaper(wallpaper)
+            )
+        );
+
+        if (!wallpaper.sample && ownsWallpaper(wallpaper)) {
+
+            actions.append(
+
+                iconButton(
+                    "edit",
+                    "Edit wallpaper",
+                    () => editWallpaper(wallpaper)
+                ),
+
+                iconButton(
+                    "trash",
+                    "Delete wallpaper",
+                    () => deleteWallpaper(wallpaper)
+                )
+            );
+        }
+
+        info.append(actions);
+
+        card.append(picture, info);
+
+        fragment.append(card);
+    }
+
+    if (append) {
+
+        target.append(fragment);
+
+    } else {
+
+        target.replaceChildren(fragment);
+    }
+}
+
+// ==========================================
+// SMOOTH SOCIAL INTERACTIONS
+// ==========================================
+
+function socialButton(wallpaper, action, state, name, label) {
+
+    const id = String(wallpaper.id);
+
+    const b = iconButton(
+        name,
+        label,
+        () => toggleSocial(wallpaper, action, state)
+    );
+
+    b.dataset.wallpaperId = id;
+
+    b.dataset.socialAction = action;
+
+    b.dataset.socialState = state;
+
+    const active = interactions[state].has(id);
+
+    b.classList.toggle("selected", active);
+
+    b.setAttribute("aria-pressed", String(active));
+
+    return b;
+}
+
+function syncSocialButtons() {
+
+    document.querySelectorAll("[data-social-action]")
+        .forEach(b => {
+
+            const active = interactions[
+                b.dataset.socialState
+            ].has(b.dataset.wallpaperId);
+
+            b.classList.toggle("selected", active);
+
+            b.setAttribute("aria-pressed", String(active));
+        });
+}
+
+function updateSocialButtons(id, action, active) {
+
+    document.querySelectorAll("[data-social-action]")
+        .forEach(b => {
+
+            if (
+                b.dataset.wallpaperId === id &&
+                b.dataset.socialAction === action
+            ) {
+
+                b.classList.toggle("selected", active);
+
+                b.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+            }
+        });
+}
+
+function updateWallpaperStats(wallpaper) {
+
+    const stats = $("modalContent")
+        .querySelector("[data-wallpaper-stats]");
+
+    if (
+        stats &&
+        $("modal").open &&
+        sameId(selectedWallpaper?.id, wallpaper.id)
+    ) {
+
+        stats.textContent =
+            `${selectedWallpaper.downloads || 0} download requests · ` +
+            `${selectedWallpaper.likes_count || 0} likes · ` +
+            `${selectedWallpaper.pins_count || 0} pins`;
+    }
+}
+
+async function toggleSocial(wallpaper, action, state) {
+
+    if (!requireUser()) return;
+
+    const id = String(wallpaper.id);
+
+    const key = action + ":" + id;
+
+    if (pending.has(key)) return;
+
+    const user = currentUser;
+
+    const active = interactions[state].has(id);
+
+    pending.add(key);
+
+    // Instant visual feedback.
+    // No gallery reload or image replacement.
+
+    if (active) {
+
+        interactions[state].delete(id);
+
+    } else {
+
+        interactions[state].add(id);
+    }
+
+    updateSocialButtons(id, action, !active);
+
+    try {
+
+        await api(
+            `/social/${action}/${id}`,
+            active ? "DELETE" : "PUT"
+        );
+
+        if (currentUser !== user) return;
+
+        const countKey = action === "like"
+            ? "likes_count"
+            : action === "pin"
+                ? "pins_count"
+                : null;
+
+        if (countKey) {
+
+            const records = new Set([
+                wallpaper,
+                selectedWallpaper,
+                ...feedRows,
+                ...profileRows
+            ]);
+
+            records.forEach(item => {
+
+                if (item && sameId(item.id, id)) {
+
+                    item[countKey] = Math.max(
+                        0,
+                        Number(item[countKey] || 0) +
+                        (active ? -1 : 1)
+                    );
+                }
+            });
+        }
+
+        updateWallpaperStats(wallpaper);
+
+        if (
+            currentView === "profile" &&
+            sameId(profileUser?.id, currentUser.id)
+        ) {
+
+            const profileCount = action === "save"
+                ? "saved_count"
+                : action === "pin"
+                    ? "pins_count"
+                    : null;
+
+            if (profileCount) {
+
+                profileUser[profileCount] = Math.max(
+                    0,
+                    Number(profileUser[profileCount] || 0) +
+                    (active ? -1 : 1)
                 );
 
+                const stat = $("profileStats")
+                    .querySelector(
+                        `[data-stat="${profileCount}"]`
+                    );
+
+                if (stat) {
+
+                    stat.textContent = profileUser[profileCount];
+                }
+            }
+
+            const removeFromCollection =
+                active &&
+                (
+                    (action === "save" && profileTab === "saved") ||
+                    (action === "pin" && profileTab === "pinned")
+                );
+
+            if (removeFromCollection) {
+
+                const previousLength = profileRows.length;
+
+                profileRows = profileRows.filter(
+                    row => !sameId(row.id, id)
+                );
+
+                profileOffset = Math.max(
+                    0,
+                    profileOffset -
+                    (previousLength - profileRows.length)
+                );
+
+                $("profileGrid")
+                    .querySelectorAll("[data-card-id]")
+                    .forEach(card => {
+
+                        if (card.dataset.cardId === id) {
+                            card.remove();
+                        }
+                    });
+
+                updateProfileEmpty();
+            }
+        }
+
+        const messages = {
+
+            like: active
+                ? "Like removed"
+                : "Wallpaper liked",
+
+            save: active
+                ? "Wallpaper unsaved"
+                : "Wallpaper saved",
+
+            pin: active
+                ? "Wallpaper unpinned"
+                : "Wallpaper pinned"
+        };
+
+        toast(messages[action]);
+
+    } catch (error) {
+
+        if (currentUser === user) {
+
+            // Restore previous state if the request fails.
+
+            if (active) {
+
+                interactions[state].add(id);
+
+            } else {
+
+                interactions[state].delete(id);
+            }
+
+            updateSocialButtons(id, action, active);
+
+            toast(error.message, true);
+        }
+
+    } finally {
+
+        pending.delete(key);
+    }
+}
+
+// ==========================================
+// SMOOTH WALLPAPER PREVIEW
+// ==========================================
+
+async function openWallpaper(wallpaper) {
+
+    const request = ++wallpaperOpenSequence;
+
+    const view = currentView;
+
+    let data = wallpaper;
+
+    if (!wallpaper.sample) {
+
+        try {
+
+            data = await api(
+                "/wallpapers/" + wallpaper.id
+            );
+
+        } catch (error) {
+
+            if (request === wallpaperOpenSequence) {
+                toast(error.message, true);
+            }
+
+            return;
+        }
+    }
+
+    if (
+        request !== wallpaperOpenSequence ||
+        currentView !== view ||
+        $("modal").open
+    ) {
+        return;
+    }
+
+    selectedWallpaper = data;
+
+    // Wait for image decoding before opening the modal.
+
+    const url = safeURL(data.image_url);
+
+    if (url) {
+
+        try {
+
+            const preload = new Image();
+
+            preload.src = url;
+
+            if (preload.decode) {
+
+                await Promise.race([
+                    preload.decode(),
+                    new Promise(resolve =>
+                        setTimeout(resolve, 1200)
+                    )
+                ]);
+            }
+
+        } catch {}
+    }
+
+    if (
+        request !== wallpaperOpenSequence ||
+        currentView !== view ||
+        $("modal").open
+    ) {
+        return;
+    }
+
+    // Render the wallpaper details only once.
+
+    renderWallpaperDetails(data);
+}
+
+function renderWallpaperDetails(wallpaper) {
+
+    const layout = element("div", "detail-layout");
+
+    const img = element("img", "detail-image");
+
+    img.alt = wallpaper.title || "Wallpaper";
+
+    setImage(img, wallpaper.image_url);
+
+    const side = element("div", "stack");
+
+    side.append(
+
+        element("h2", "", wallpaper.title),
+
+        creatorButton(wallpaper),
+
+        element(
+            "p",
+            "muted",
+            wallpaper.category || "Other"
+        )
+    );
+
+    if (!wallpaper.sample) {
+
+        const stats = element(
+
+            "p",
+
+            "muted small",
+
+            `${wallpaper.downloads || 0} download requests · ` +
+            `${wallpaper.likes_count || 0} likes · ` +
+            `${wallpaper.pins_count || 0} pins`
+        );
+
+        stats.dataset.wallpaperStats = "true";
+
+        side.append(stats);
+
+        const actions = element("div", "row");
+
+        actions.append(
+
+            socialButton(
+                wallpaper, "like", "liked", "heart", "Like"
+            ),
+
+            socialButton(
+                wallpaper, "save", "saved", "bookmark", "Save"
+            ),
+
+            socialButton(
+                wallpaper, "pin", "pinned", "pin", "Pin"
+            )
+        );
+
+        side.append(actions);
+
+    } else {
+
+        side.append(
+
+            element(
+                "p",
+                "notice",
+                "This is an original sample image. " +
+                "Save and Pin are available on community uploads."
+            )
+        );
+    }
+
+    side.append(
+
+        button(
+            "Download wallpaper",
+            () => downloadWallpaper(wallpaper),
+            "btn primary",
+            "download"
+        )
+    );
+
+    if (!wallpaper.sample) {
+
+        side.append(
+
+            button(
+
+                "Edit in AI Studio",
+
+                () => {
+
+                    closeModal();
+
+                    openAIStudio(wallpaper);
+                },
+
+                "btn",
+
+                "sparkles"
+            )
+        );
+
+        if (ownsWallpaper(wallpaper)) {
+
+            side.append(
+
+                button(
+                    "Edit title and category",
+                    () => editWallpaper(wallpaper)
+                ),
+
+                button(
+                    "Delete wallpaper",
+                    () => deleteWallpaper(wallpaper),
+                    "btn danger",
+                    "trash"
+                )
+            );
+        }
+    }
+
+    layout.append(img, side);
+
+    openModal("Wallpaper details", layout, true);
+}
+
+// ==========================================
+// DOWNLOAD
+// ==========================================
+
+async function downloadImage(url, title) {
+
+    const safe = safeURL(url);
+
+    if (!safe) {
+        throw new Error("Image URL is unavailable.");
+    }
+
+    try {
+
+        const response = await fetch(safe);
+
+        if (!response.ok) {
+            throw new Error("Download failed.");
+        }
+
+        const blob = await response.blob();
+
+        const extension = {
+            "image/png": "png",
+            "image/jpeg": "jpg",
+            "image/webp": "webp"
+        }[blob.type] || "jpg";
+
+        const objectURL = URL.createObjectURL(blob);
+
+        const link = element("a");
+
+        link.href = objectURL;
+
+        link.download =
+            title.replace(/[^a-zA-Z0-9 _-]/g, "_") +
+            "." + extension;
+
+        document.body.append(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(
+            () => URL.revokeObjectURL(objectURL),
+            10000
+        );
+
+        toast("Download requested.");
+
+    } catch {
+
+        selectedWallpaper = null;
+
+        const root = element("div", "stack");
+
+        root.append(
+
+            element(
+                "p",
+                "muted",
+                "Direct download is unavailable. Open the original image."
+            )
+        );
+
+        const link = element("a", "btn", "Open original image");
+
+        link.href = safe;
+
+        link.target = "_blank";
+
+        link.rel = "noopener noreferrer";
+
+        root.append(link);
+
+        openModal("Download wallpaper", root);
+    }
+}
+
+async function downloadWallpaper(wallpaper) {
+
+    try {
+
+        let url = wallpaper.image_url;
+
+        if (!wallpaper.sample) {
+
+            const data = await api(
+
+                `/wallpapers/${wallpaper.id}/download`,
+
+                "POST"
+            );
+
+            url = data.image_url;
+
+            const records = new Set([
+                wallpaper,
+                selectedWallpaper,
+                ...feedRows,
+                ...profileRows
+            ]);
+
+            records.forEach(item => {
+
+                if (item && sameId(item.id, wallpaper.id)) {
+
+                    item.downloads =
+                        Number(item.downloads || 0) + 1;
+                }
             });
 
-        loadUploadedWallpapers();
+            updateWallpaperStats(wallpaper);
+        }
 
-    </script>
+        await downloadImage(
+            url,
+            wallpaper.title || "wallora-wallpaper"
+        );
+
+    } catch (error) {
+
+        toast(error.message, true);
+    }
+}
+
+// ==========================================
+// UPLOAD WALLPAPER
+// ==========================================
+
+$("uploadButton").onclick = () => {
+
+    if (!requireUser(true)) return;
+
+    selectedWallpaper = null;
+
+    const f = createForm(
+
+        "Publish wallpaper",
+
+        async data => {
+
+            const image = data.get("image");
+
+            if (!image || !image.size) {
+                throw new Error("Select an image.");
+            }
+
+            if (image.size > 10 * 1024 * 1024) {
+
+                throw new Error(
+                    "Image must be 10 MB or smaller."
+                );
+            }
+
+            const title = String(data.get("title")).trim();
+
+            const category = String(data.get("category")).trim();
+
+            if (!title || !category) {
+
+                throw new Error(
+                    "Enter a wallpaper title and category."
+                );
+            }
+
+            data.set("title", title);
+
+            data.set("category", category);
+
+            await api("/wallpapers", "POST", data);
+
+            closeModal();
+
+            await resetFeed();
+
+            toast("Wallpaper uploaded successfully.");
+        }
+    );
+
+    const image = field(
+
+        "Select image · JPG, PNG or WEBP · Max 10 MB",
+
+        "image",
+
+        "file"
+    );
+
+    image.input.accept = "image/jpeg,image/png,image/webp";
+
+    image.input.required = true;
+
+    const preview = element("img", "file-preview");
+
+    preview.hidden = true;
+
+    let previewURL = null;
+
+    image.input.onchange = () => {
+
+        if (previewURL) {
+
+            URL.revokeObjectURL(previewURL);
+
+            previewURL = null;
+        }
+
+        const file = image.input.files[0];
+
+        if (file) {
+
+            previewURL = URL.createObjectURL(file);
+
+            preview.src = previewURL;
+
+            preview.hidden = false;
+
+        } else {
+
+            preview.hidden = true;
+        }
+    };
+
+    const title = field("Wallpaper title", "title");
+
+    title.input.required = true;
+
+    title.input.maxLength = 255;
+
+    title.input.placeholder = "Enter wallpaper title";
+
+    // FIXED: Category starts completely empty.
+
+    const category = categoryField("");
+
+    f.form.append(
+
+        image.wrapper,
+
+        preview,
+
+        title.wrapper,
+
+        category.wrapper
+    );
+
+    f.finish();
+
+    openModal(
+
+        "Share a wallpaper",
+
+        f.form,
+
+        false,
+
+        () => {
+
+            if (previewURL) {
+
+                URL.revokeObjectURL(previewURL);
+            }
+        }
+    );
+};
+
+async function resetFeed() {
+
+    activeCategory = "All";
+
+    searchTerm = "";
+
+    activeSort = "latest";
+
+    $("searchInput").value = "";
+
+    $("sortSelect").value = "latest";
+
+    showHome();
+
+    renderSamples();
+
+    await Promise.all([
+        loadWallpapers(),
+        loadCategories()
+    ]);
+}
+
+// ==========================================
+// EDIT WALLPAPER
+// ==========================================
+
+function editWallpaper(wallpaper) {
+
+    if (!ownsWallpaper(wallpaper)) return;
+
+    selectedWallpaper = null;
+
+    const f = createForm(
+
+        "Save changes",
+
+        async data => {
+
+            const title = String(data.get("title")).trim();
+
+            const category = String(data.get("category")).trim();
+
+            if (!title || !category) {
+
+                throw new Error(
+                    "Title and category are required."
+                );
+            }
+
+            await api(
+
+                "/wallpapers/" + wallpaper.id,
+
+                "PUT",
+
+                { title, category }
+            );
+
+            closeModal();
+
+            await refreshContent();
+
+            toast("Wallpaper updated.");
+        }
+    );
+
+    const title = field(
+        "Title",
+        "title",
+        "text",
+        wallpaper.title
+    );
+
+    title.input.required = true;
+
+    title.input.maxLength = 255;
+
+    const category = categoryField(
+        wallpaper.category || ""
+    );
+
+    f.form.append(
+        title.wrapper,
+        category.wrapper
+    );
+
+    f.finish();
+
+    openModal("Edit wallpaper", f.form);
+}
+
+// ==========================================
+// DELETE WALLPAPER
+// ==========================================
+
+async function deleteWallpaper(wallpaper) {
+
+    if (!ownsWallpaper(wallpaper)) return;
+
+    if (!confirm(
+
+        `Delete "${wallpaper.title}"? ` +
+
+        "This also removes associated saves and pins."
+
+    )) {
+        return;
+    }
+
+    const key = "delete:" + wallpaper.id;
+
+    if (pending.has(key)) return;
+
+    pending.add(key);
+
+    try {
+
+        const data = await api(
+
+            "/wallpapers/" + wallpaper.id,
+
+            "DELETE"
+        );
+
+        for (const set of Object.values(interactions)) {
+
+            set.delete(String(wallpaper.id));
+        }
+
+        closeModal();
+
+        await refreshContent();
+
+        toast(
+            data.message || "Wallpaper deleted.",
+            Boolean(data.cleanup_pending)
+        );
+
+    } catch (error) {
+
+        toast(error.message, true);
+
+    } finally {
+
+        pending.delete(key);
+    }
+}
+
+async function refreshContent() {
+
+    await Promise.all([
+        loadWallpapers(),
+        loadCategories()
+    ]);
+
+    if (
+        currentView === "profile" &&
+        profileTarget
+    ) {
+
+        await refreshProfile();
+    }
+}
+
+// ==========================================
+// USER PROFILES
+// ==========================================
+
+async function openProfile(username, tab = "uploads") {
+
+    if (!username) return;
+
+    closeModal();
+
+    profileTarget = username;
+
+    profileTab = tab;
+
+    showView("profile");
+
+    await refreshProfile();
+}
+
+async function refreshProfile() {
+
+    const sequence = ++profileSequence;
+
+    const username = profileTarget;
+
+    if (!username) return;
+
+    profileUser = null;
+
+    $("profileHeader").hidden = true;
+
+    $("profileGrid").replaceChildren();
+
+    $("profileTabs").replaceChildren();
+
+    $("profileEmpty").hidden = false;
+
+    $("profileEmpty").textContent = "Loading profile...";
+
+    $("profileMore").hidden = true;
+
+    try {
+
+        const own = currentUser &&
+
+            currentUser.username.toLowerCase() ===
+            username.toLowerCase();
+
+        const profile = await api(
+
+            "/users/" +
+
+            (own ? "me" : encodeURIComponent(username))
+        );
+
+        if (
+            sequence !== profileSequence ||
+            currentView !== "profile"
+        ) {
+            return;
+        }
+
+        profileUser = profile;
+
+        renderProfileHeader();
+
+        await loadProfileItems();
+
+    } catch (error) {
+
+        if (sequence !== profileSequence) return;
+
+        $("profileEmpty").textContent = error.message;
+    }
+}
+
+function renderProfileHeader() {
+
+    const p = profileUser;
+
+    const own = sameId(p.id, currentUser?.id);
+
+    $("profileHeader").hidden = false;
+
+    $("profileLabel").textContent =
+        own ? "Your profile" : "Creator profile";
+
+    renderAvatar($("profileAvatar"), p);
+
+    $("profileType").textContent =
+        isGuest(p) ? "Guest creator" : "Wallora creator";
+
+    $("profileName").textContent =
+        p.display_name || p.username;
+
+    $("profileUsername").textContent = "@" + p.username;
+
+    $("profileBio").textContent = p.bio || "";
+
+    const stats = $("profileStats");
+
+    stats.replaceChildren();
+
+    const entries = [
+
+        [
+            "Uploads",
+            "uploads_count",
+            () => changeProfileTab("uploads")
+        ],
+
+        [
+            "Pins",
+            "pins_count",
+            () => changeProfileTab("pinned")
+        ],
+
+        [
+            "Followers",
+            "followers_count",
+            () => showPeople("followers")
+        ],
+
+        [
+            "Following",
+            "following_count",
+            () => showPeople("following")
+        ]
+    ];
+
+    if (own) {
+
+        entries.push([
+
+            "Saved",
+
+            "saved_count",
+
+            () => changeProfileTab("saved")
+        ]);
+    }
+
+    for (const [label, countKey, action] of entries) {
+
+        const b = button("", action, "");
+
+        const count = element(
+            "strong",
+            "",
+            p[countKey] || 0
+        );
+
+        count.dataset.stat = countKey;
+
+        b.append(
+
+            count,
+
+            element("span", "muted small", label)
+        );
+
+        stats.append(b);
+    }
+
+    const actions = $("profileActions");
+
+    actions.replaceChildren();
+
+    if (own) {
+
+        if (isGuest()) {
+
+            actions.append(
+
+                button(
+                    "Upgrade account",
+                    () => showAuth("upgrade"),
+                    "btn primary"
+                )
+            );
+
+        } else {
+
+            actions.append(
+
+                button(
+                    "Edit profile",
+                    editProfile,
+                    "btn primary"
+                ),
+
+                button(
+                    "Upload",
+                    () => $("uploadButton").click()
+                )
+            );
+        }
+
+    } else {
+
+        const follow = button(
+
+            "Follow",
+
+            () => toggleFollow(p, follow),
+
+            "btn primary"
+        );
+
+        follow.dataset.following = "false";
+
+        actions.append(follow);
+
+        if (currentUser) {
+
+            follow.disabled = true;
+
+            api(
+
+                "/social/follow/" +
+                encodeURIComponent(p.username)
+
+            ).then(data => {
+
+                if (profileUser !== p) return;
+
+                follow.dataset.following =
+                    String(Boolean(Number(data.following)));
+
+                follow.textContent =
+                    Number(data.following)
+                        ? "Following"
+                        : "Follow";
+
+                follow.disabled = false;
+
+            }).catch(error => {
+
+                if (profileUser !== p) return;
+
+                if (isGuest()) {
+
+                    follow.disabled = false;
+
+                } else {
+
+                    toast(error.message, true);
+                }
+            });
+        }
+    }
+
+    renderProfileTabs();
+}
+
+function renderProfileTabs() {
+
+    const own = sameId(
+        currentUser?.id,
+        profileUser?.id
+    );
+
+    if (!own && profileTab === "saved") {
+
+        profileTab = "uploads";
+    }
+
+    const tabs = [
+
+        ["uploads", "Uploads"],
+
+        ["pinned", "Pinned"]
+    ];
+
+    if (own) {
+
+        tabs.push(["saved", "Saved · Private"]);
+    }
+
+    $("profileTabs").replaceChildren();
+
+    for (const [key, label] of tabs) {
+
+        $("profileTabs").append(
+
+            button(
+
+                label,
+
+                () => changeProfileTab(key),
+
+                "chip" +
+                (profileTab === key ? " active" : "")
+            )
+        );
+    }
+}
+
+function changeProfileTab(tab) {
+
+    if (profileTab === tab) return;
+
+    profileTab = tab;
+
+    renderProfileTabs();
+
+    loadProfileItems();
+}
+
+async function loadProfileItems(append = false) {
+
+    if (!profileUser) return;
+
+    const sequence = ++profileSequence;
+
+    const p = profileUser;
+
+    const tab = profileTab;
+
+    const own = sameId(p.id, currentUser?.id);
+
+    if (!append) {
+
+        profileRows = [];
+
+        profileOffset = 0;
+
+        $("profileGrid").replaceChildren();
+
+        $("profileEmpty").hidden = false;
+
+        $("profileEmpty").textContent = "Loading wallpapers...";
+    }
+
+    $("profileMore").disabled = true;
+
+    try {
+
+        const owner =
+            own && tab !== "pinned"
+
+                ? "me"
+
+                : encodeURIComponent(p.username);
+
+        const rows = await api(
+
+            `/users/${owner}/${tab}` +
+
+            `?limit=${PAGE_SIZE}&offset=${profileOffset}`
+        );
+
+        if (
+            sequence !== profileSequence ||
+            currentView !== "profile"
+        ) {
+            return;
+        }
+
+        const updated = rows.map(wallpaper => {
+
+            if (tab === "uploads") {
+
+                return {
+                    ...wallpaper,
+                    user_id: p.id,
+                    creator_username: p.username
+                };
+            }
+
+            return wallpaper;
+        });
+
+        const newRows = updated.filter(row =>
+
+            !profileRows.some(old => sameId(old.id, row.id))
+        );
+
+        profileRows = append
+
+            ? [...profileRows, ...newRows]
+
+            : updated;
+
+        profileOffset += rows.length;
+
+        $("profileMore").hidden =
+            rows.length < PAGE_SIZE;
+
+        renderWallpapers(
+
+            $("profileGrid"),
+
+            append ? newRows : profileRows,
+
+            append
+        );
+
+        updateProfileEmpty();
+
+    } catch (error) {
+
+        if (sequence !== profileSequence) return;
+
+        $("profileEmpty").hidden = false;
+
+        $("profileEmpty").textContent = error.message;
+
+    } finally {
+
+        if (sequence === profileSequence) {
+
+            $("profileMore").disabled = false;
+        }
+    }
+}
+
+function updateProfileEmpty() {
+
+    $("profileEmpty").hidden = profileRows.length > 0;
+
+    $("profileEmpty").textContent = profileTab === "saved"
+
+        ? "No saved wallpapers yet."
+
+        : profileTab === "pinned"
+
+            ? "No pinned wallpapers yet."
+
+            : "No uploads yet.";
+}
+
+$("profileMore").onclick = () => loadProfileItems(true);
+
+// ==========================================
+// EDIT PROFILE
+// ==========================================
+
+function editProfile() {
+
+    if (!requireUser(true)) return;
+
+    selectedWallpaper = null;
+
+    const root = element("div", "stack");
+
+    const f = createForm(
+
+        "Save profile",
+
+        async data => {
+
+            await api(
+
+                "/users/me",
+
+                "PUT",
+
+                Object.fromEntries(data)
+            );
+
+            closeModal();
+
+            await loadSession();
+
+            await refreshProfile();
+
+            toast("Profile updated.");
+        }
+    );
+
+    const name = field(
+
+        "Display name",
+
+        "display_name",
+
+        "text",
+
+        profileUser.display_name ||
+        profileUser.username
+    );
+
+    name.input.required = true;
+
+    name.input.maxLength = 100;
+
+    const bio = field(
+
+        "Bio",
+
+        "bio",
+
+        "textarea",
+
+        profileUser.bio || ""
+    );
+
+    bio.input.maxLength = 500;
+
+    f.form.append(name.wrapper, bio.wrapper);
+
+    f.finish();
+
+    const avatarForm = createForm(
+
+        "Update profile picture",
+
+        async data => {
+
+            if (
+                data.get("avatar").size >
+                5 * 1024 * 1024
+            ) {
+
+                throw new Error(
+                    "Profile picture must be 5 MB or smaller."
+                );
+            }
+
+            await api(
+                "/users/me/avatar",
+                "POST",
+                data
+            );
+
+            closeModal();
+
+            await loadSession();
+
+            await refreshProfile();
+
+            toast("Profile picture updated.");
+        }
+    );
+
+    const image = field(
+
+        "Profile picture · Max 5 MB",
+
+        "avatar",
+
+        "file"
+    );
+
+    image.input.accept = "image/jpeg,image/png,image/webp";
+
+    image.input.required = true;
+
+    avatarForm.form.append(image.wrapper);
+
+    avatarForm.finish();
+
+    root.append(
+
+        f.form,
+
+        element("div", "divider"),
+
+        avatarForm.form,
+
+        button(
+
+            "Remove profile picture",
+
+            async () => {
+
+                if (!confirm("Remove your profile picture?")) {
+                    return;
+                }
+
+                try {
+
+                    await api("/users/me/avatar", "DELETE");
+
+                    closeModal();
+
+                    await loadSession();
+
+                    await refreshProfile();
+
+                    toast("Profile picture removed.");
+
+                } catch (error) {
+
+                    toast(error.message, true);
+                }
+            },
+
+            "btn danger"
+        )
+    );
+
+    openModal("Edit profile", root);
+}
+
+// ==========================================
+// SMOOTH FOLLOW AND UNFOLLOW
+// ==========================================
+
+async function toggleFollow(profile, b) {
+
+    if (!requireUser(true)) return;
+
+    if (b.disabled) return;
+
+    b.disabled = true;
+
+    const following =
+        b.dataset.following === "true";
+
+    try {
+
+        await api(
+
+            "/social/follow/" +
+            encodeURIComponent(profile.username),
+
+            following ? "DELETE" : "PUT"
+        );
+
+        // Update the button without rebuilding the profile.
+
+        b.dataset.following = String(!following);
+
+        b.textContent =
+            following ? "Follow" : "Following";
+
+        profile.followers_count = Math.max(
+
+            0,
+
+            Number(profile.followers_count || 0) +
+            (following ? -1 : 1)
+        );
+
+        if (profileUser === profile) {
+
+            const count = $("profileStats")
+                .querySelector('[data-stat="followers_count"]');
+
+            if (count) {
+
+                count.textContent = profile.followers_count;
+            }
+        }
+
+        toast(
+
+            following
+
+                ? "Creator unfollowed."
+
+                : "Creator followed."
+        );
+
+    } catch (error) {
+
+        toast(error.message, true);
+
+    } finally {
+
+        b.disabled = false;
+    }
+}
+
+// ==========================================
+// FOLLOWERS AND FOLLOWING LIST
+// ==========================================
+
+function showPeople(type) {
+
+    const username = profileUser.username;
+
+    const root = element("div", "stack");
+
+    const list = element("div", "stack");
+
+    let offset = 0;
+
+    const more = button("Load more", load);
+
+    async function load() {
+
+        more.disabled = true;
+
+        try {
+
+            const rows = await api(
+
+                `/social/${type}/` +
+
+                encodeURIComponent(username) +
+
+                `?limit=30&offset=${offset}`
+            );
+
+            for (const user of rows) {
+
+                const row = element("div", "person");
+
+                const avatar = element("div", "avatar");
+
+                renderAvatar(avatar, user);
+
+                row.append(
+
+                    avatar,
+
+                    button(
+
+                        "@" + user.username,
+
+                        () => {
+
+                            closeModal();
+
+                            openProfile(user.username);
+                        }
+                    )
+                );
+
+                list.append(row);
+            }
+
+            if (!rows.length && offset === 0) {
+
+                list.append(
+
+                    element("p", "muted", "No creators yet.")
+                );
+            }
+
+            offset += rows.length;
+
+            more.hidden = rows.length < 30;
+
+        } catch (error) {
+
+            toast(error.message, true);
+
+        } finally {
+
+            more.disabled = false;
+        }
+    }
+
+    root.append(list, more);
+
+    openModal(
+
+        type === "followers" ? "Followers" : "Following",
+
+        root
+    );
+
+    load();
+}
+
+// ==========================================
+// AI STUDIO
+// ==========================================
+
+function openAIStudio(wallpaper = null) {
+
+    closeModal();
+
+    if (wallpaper) {
+
+        aiSource = wallpaper;
+
+        aiMode = "edit";
+
+    } else {
+
+        aiMode = "generate";
+    }
+
+    showView("studio");
+
+    renderAIMode();
+
+    renderAIResult();
+
+    checkAIStatus();
+}
+
+async function checkAIStatus() {
+
+    aiAvailable = false;
+
+    renderAIMode();
+
+    if (!currentUser) {
+
+        $("aiNotice").textContent =
+            "Sign in to use AI Studio.";
+
+        return;
+    }
+
+    const user = currentUser;
+
+    try {
+
+        const data = await api("/ai/status");
+
+        if (user !== currentUser) return;
+
+        aiAvailable = Boolean(data.available);
+
+        $("aiNotice").textContent = data.available
+
+            ? "AI Studio is available."
+
+            : !data.enabled
+
+                ? "AI Studio is currently disabled."
+
+                : isGuest()
+
+                    ? "Upgrade your account to use AI Studio."
+
+                    : "AI Studio is currently restricted to administrators.";
+
+    } catch (error) {
+
+        $("aiNotice").textContent = error.message;
+    }
+
+    renderAIMode();
+}
+
+function renderAIMode() {
+
+    const edit = aiMode === "edit";
+
+    $("generateMode").classList.toggle("active", !edit);
+
+    $("editMode").classList.toggle("active", edit);
+
+    $("aiSourceBox").hidden = !edit;
+
+    $("aiSourceName").textContent =
+        aiSource?.title ||
+        "Select a community wallpaper to edit.";
+
+    if (aiSource) {
+
+        setImage(
+            $("aiOriginal"),
+            aiSource.image_url
+        );
+
+    } else {
+
+        $("aiOriginal").hidden = true;
+    }
+
+    $("aiRun").textContent = aiBusy
+
+        ? "Creating wallpaper..."
+
+        : edit
+
+            ? "Generate AI edit"
+
+            : "Generate wallpaper";
+
+    $("aiRun").disabled =
+
+        aiBusy ||
+
+        !aiAvailable ||
+
+        Boolean(aiResult) ||
+
+        (edit && !aiSource);
+
+    $("generateMode").disabled = aiBusy;
+
+    $("editMode").disabled = aiBusy;
+}
+
+$("generateMode").onclick = () => {
+
+    aiMode = "generate";
+
+    renderAIMode();
+};
+
+$("editMode").onclick = () => {
+
+    aiMode = "edit";
+
+    renderAIMode();
+};
+
+$("chooseWallpaper").onclick = () => {
+
+    showHome();
+
+    toast(
+        "Open a community wallpaper and select Edit in AI Studio."
+    );
+};
+
+document.querySelectorAll("[data-prompt]").forEach(b => {
+
+    b.onclick = () => {
+
+        $("aiPrompt").value = b.dataset.prompt;
+    };
+});
+
+// ==========================================
+// GENERATE OR EDIT AI WALLPAPER
+// ==========================================
+
+$("aiForm").onsubmit = async event => {
+
+    event.preventDefault();
+
+    if (
+
+        !requireUser(true) ||
+
+        !aiAvailable ||
+
+        aiBusy ||
+
+        aiResult
+
+    ) {
+        return;
+    }
+
+    const prompt = $("aiPrompt").value.trim();
+
+    if (!prompt) return;
+
+    if (aiMode === "edit" && !aiSource) return;
+
+    aiBusy = true;
+
+    renderAIMode();
+
+    $("aiStatus").textContent = "Creating your wallpaper...";
+
+    const user = currentUser;
+
+    try {
+
+        const body = { prompt };
+
+        if (aiMode === "edit") {
+
+            body.wallpaper_id = aiSource.id;
+        }
+
+        const result = await api(
+
+            "/ai/" + aiMode,
+
+            "POST",
+
+            body
+        );
+
+        if (currentUser !== user) return;
+
+        aiResult = result;
+
+        renderAIResult();
+
+        $("aiStatus").textContent =
+            "Your wallpaper is ready.";
+
+    } catch (error) {
+
+        $("aiStatus").textContent = error.message;
+
+    } finally {
+
+        aiBusy = false;
+
+        renderAIMode();
+    }
+};
+
+function renderAIResult() {
+
+    const available = Boolean(aiResult);
+
+    $("aiActions").hidden = !available;
+
+    $("aiPlaceholder").hidden = available;
+
+    if (available) {
+
+        setImage(
+            $("aiPreview"),
+            aiResult.image_url
+        );
+
+    } else {
+
+        $("aiPreview").hidden = true;
+
+        $("aiPreview").removeAttribute("src");
+    }
+
+    renderAIMode();
+}
+
+$("aiPreview").onerror = () => {
+
+    $("aiStatus").textContent =
+        "Preview unavailable or expired. Discard and try again.";
+};
+
+$("aiDownload").onclick = async () => {
+
+    if (!aiResult) return;
+
+    try {
+
+        await downloadImage(
+
+            aiResult.image_url,
+
+            "wallora-ai"
+        );
+
+    } catch (error) {
+
+        toast(error.message, true);
+    }
+};
+
+$("aiDiscard").onclick = async () => {
+
+    if (!aiResult) return;
+
+    if (!confirm("Discard this AI wallpaper?")) return;
+
+    $("aiDiscard").disabled = true;
+
+    try {
+
+        await api(
+
+            "/ai/result/" +
+
+            encodeURIComponent(aiResult.result_id),
+
+            "DELETE"
+        );
+
+        aiResult = null;
+
+        renderAIResult();
+
+        $("aiStatus").textContent = "Result discarded.";
+
+    } catch (error) {
+
+        if (error.status === 404) {
+
+            aiResult = null;
+
+            renderAIResult();
+        }
+
+        toast(error.message, true);
+
+    } finally {
+
+        $("aiDiscard").disabled = false;
+    }
+};
+
+// ==========================================
+// PUBLISH AI WALLPAPER
+// ==========================================
+
+$("aiPublish").onclick = () => {
+
+    if (!aiResult) return;
+
+    const f = createForm(
+
+        "Publish to Wallora",
+
+        async data => {
+
+            if (!aiResult) {
+
+                throw new Error("No AI result available.");
+            }
+
+            const title = String(data.get("title")).trim();
+
+            const category = String(data.get("category")).trim();
+
+            if (!title || !category) {
+
+                throw new Error(
+                    "Title and category are required."
+                );
+            }
+
+            await api(
+
+                "/ai/publish",
+
+                "POST",
+
+                {
+                    title,
+                    category,
+                    result_id: aiResult.result_id
+                }
+            );
+
+            aiResult = null;
+
+            renderAIResult();
+
+            closeModal();
+
+            await resetFeed();
+
+            toast("AI wallpaper published.");
+        }
+    );
+
+    const title = field(
+
+        "Title",
+
+        "title",
+
+        "text",
+
+        "AI Wallpaper"
+    );
+
+    title.input.required = true;
+
+    title.input.maxLength = 255;
+
+    const category = categoryField("");
+
+    f.form.append(
+
+        title.wrapper,
+
+        category.wrapper
+    );
+
+    f.finish();
+
+    openModal("Publish AI creation", f.form);
+};
+
+// ==========================================
+// INITIALISE WALLORA 2.1
+// ==========================================
+
+async function initialise() {
+
+    renderCategories();
+
+    renderSamples();
+
+    await loadSession();
+
+    await Promise.all([
+
+        loadWallpapers(),
+
+        loadCategories()
+    ]);
+
+    console.log("Wallora 2.1 initialized.");
+}
+
+initialise().catch(error => {
+
+    console.error(error);
+
+    toast(
+        "Could not initialize Wallora.",
+        true
+    );
+});
+
+</script>
 
 </body>
 </html>
